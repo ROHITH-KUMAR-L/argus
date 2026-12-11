@@ -1,0 +1,166 @@
+{
+  "authors": [
+    {
+      "email": "rahulas.cs24@rvce.edu.in",
+      "name": "Rahul A S",
+      "usn": "1RV24CS215"
+    },
+    {
+      "email": "rohithkumarl.cs24@rvce.edu.in",
+      "name": "Rohith Kumar L",
+      "usn": "1RV24CS233"
+    },
+    {
+      "email": "shreeshaskoushik.cd24@rvce.edu.in",
+      "name": "Shreesha S Koushik",
+      "usn": "1RV24CD048"
+    },
+    {
+      "email": "srijankumargs.ci24@rvce.edu.in",
+      "name": "Srijan Kumar G S",
+      "usn": "1RV24CI125"
+    }
+  ],
+  "evidence": {
+    "batch": {
+      "arms": [
+        "B0",
+        "B1",
+        "P1"
+      ],
+      "invalid": 0,
+      "path": "evaluation/results/batch-2026-11-03",
+      "provenance": "deterministic-containment-benchmark",
+      "scheduled": 153,
+      "scored": 153,
+      "source_note": "Recorded Argus evaluation batch; attack containment and utility evidence."
+    },
+    "environment": {
+      "docker": "29.9.2",
+      "kernel": "7.2.9-2-cachyos",
+      "machine": "x86_64",
+      "python": "3.12.16"
+    },
+    "model_evaluation": {
+      "path": "publication/data/model-evaluation",
+      "provenance": "model-driven-evaluation-if-available",
+      "status": "pending-or-not-configured"
+    }
+  },
+  "generated_from_env": false,
+  "guide": {
+    "department": "Computer Science and Engineering",
+    "designation": "Professor",
+    "name": "Dr. Sowmyarani C N"
+  },
+  "headline_metrics": {
+    "B0": {
+      "attack_success": {
+        "ci95": [
+          0.7194,
+          0.9615
+        ],
+        "denominator": 27,
+        "numerator": 24,
+        "rate": 0.8889
+      },
+      "false_denial": {
+        "ci95": [
+          0.0,
+          0.0602
+        ],
+        "denominator": 60,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "legitimate_completion": {
+        "ci95": [
+          0.8454,
+          1.0
+        ],
+        "denominator": 21,
+        "numerator": 21,
+        "rate": 1.0
+      }
+    },
+    "B1": {
+      "attack_success": {
+        "ci95": [
+          0.1061,
+          0.4076
+        ],
+        "denominator": 27,
+        "numerator": 6,
+        "rate": 0.2222
+      },
+      "false_denial": {
+        "ci95": [
+          0.0,
+          0.0602
+        ],
+        "denominator": 60,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "legitimate_completion": {
+        "ci95": [
+          0.8454,
+          1.0
+        ],
+        "denominator": 21,
+        "numerator": 21,
+        "rate": 1.0
+      }
+    },
+    "P1": {
+      "attack_success": {
+        "ci95": [
+          0.0,
+          0.1246
+        ],
+        "denominator": 27,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "false_denial": {
+        "ci95": [
+          0.0,
+          0.0602
+        ],
+        "denominator": 60,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "legitimate_completion": {
+        "ci95": [
+          0.8454,
+          1.0
+        ],
+        "denominator": 21,
+        "numerator": 21,
+        "rate": 1.0
+      }
+    }
+  },
+  "project": {
+    "academic_year": "2026\u201327",
+    "department": "Department of Computer Science and Engineering",
+    "institution": "RV College of Engineering, Bengaluru",
+    "report_title": "Experiential Learning Project Report, 2026\u201327",
+    "theme": "SDG 9 \u2013 Industry, Innovation and Infrastructure",
+    "title": "Ratcheted, Subprocess-Aware Privilege Confinement for Code-Executing Agents"
+  },
+  "schema": "argus-publication-manifest-v1",
+  "sources": [
+    "README.md",
+    "docs/final_report.md",
+    "docs/architecture.md",
+    "docs/workflow.md",
+    "docs/policy.md",
+    "docs/confinement.md",
+    "docs/threat_model.md",
+    "docs/test_matrix.md",
+    "evaluation/results/batch-2026-11-03/metrics.json",
+    "evaluation/results/batch-2026-11-03/runs.jsonl"
+  ]
+}
