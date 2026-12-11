@@ -57,7 +57,7 @@ def build_pdf(root:Path,out:Path):
    y-=5
   else: y=H-55
   colw=(W-96)/2; x0=40; gap=16; col=0; fig=None
-  for block in chunk[0 if page>1 else 0:]:
+  for block in (chunk[2:] if page == 1 else chunk):
    heading=block.isupper() or block.startswith(('I.','II.','III.','IV.','V.','VI.','VII.','VIII.','REFERENCES'))
    for line in wrap(block,colw,'Helvetica-Bold' if heading else 'Helvetica',8 if not heading else 8.5):
     if y<55: col+=1; y=H-55
