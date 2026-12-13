@@ -1,0 +1,3 @@
+# Generated publication containers are binary, not line-oriented source.
+*.pdf binary
+*.docx binary

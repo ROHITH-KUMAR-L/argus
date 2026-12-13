@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="199.62pt" height="117.972pt" viewBox="0 0 199.62 117.972" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T21:32:31.030587</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 117.972 
+L 199.62 117.972 
+L 199.62 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 8.019 37.96038 
+L 56.844 37.96038 
+Q 61.7265 37.96038 61.7265 35.11908 
+L 61.7265 14.66172 
+Q 61.7265 11.82042 56.844 11.82042 
+L 8.019 11.82042 
+Q 3.1365 11.82042 3.1365 14.66172 
+L 3.1365 35.11908 
+Q 3.1365 37.96038 8.019 37.96038 
+z
+" clip-path="url(#p7debe0c6d9)" style="fill: #eef4f6; stroke: #385164; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 78.327 37.96038 
+L 127.152 37.96038 
+Q 132.0345 37.96038 132.0345 35.11908 
+L 132.0345 14.66172 
+Q 132.0345 11.82042 127.152 11.82042 
+L 78.327 11.82042 
+Q 73.4445 11.82042 73.4445 14.66172 
+L 73.4445 35.11908 
+Q 73.4445 37.96038 78.327 37.96038 
+z
+" clip-path="url(#p7debe0c6d9)" style="fill: #e5f1f2; stroke: #385164; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 146.682 37.96038 
+L 191.601 37.96038 
+Q 196.4835 37.96038 196.4835 35.11908 
+L 196.4835 14.66172 
+Q 196.4835 11.82042 191.601 11.82042 
+L 146.682 11.82042 
+Q 141.7995 11.82042 141.7995 14.66172 
+L 141.7995 35.11908 
+Q 141.7995 37.96038 146.682 37.96038 
+z
+" clip-path="url(#p7debe0c6d9)" style="fill: #f9e9e6; stroke: #385164; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 54.891 85.69422 
+L 146.682 85.69422 
+Q 151.5645 85.69422 151.5645 82.85292 
+L 151.5645 60.12252 
+Q 151.5645 57.28122 146.682 57.28122 
+L 54.891 57.28122 
+Q 50.0085 57.28122 50.0085 60.12252 
+L 50.0085 82.85292 
+Q 50.0085 85.69422 54.891 85.69422 
+z
+" clip-path="url(#p7debe0c6d9)" style="fill: #f8f0e5; stroke: #385164; stroke-width: 0.8; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(21.363375 22.167744)">Initial</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(7.47275 31.769931)">read + write</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(83.44575 22.167744)">Narrowed</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(83.998875 31.769931)">read only</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(147.712125 22.168056)">Write retry</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(153.754 31.769619)">DENIED</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 60.801018 24.8904 
+Q 67.585683 24.8904 73.364117 24.8904 
+" style="fill: none; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 70.164117 23.2904 
+L 73.364117 24.8904 
+L 70.164117 26.4904 
+z
+" style="fill: #385164; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 131.107588 24.8904 
+Q 136.918969 24.8904 141.72412 24.8904 
+" style="fill: none; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 138.52412 23.2904 
+L 141.72412 24.8904 
+L 138.52412 26.4904 
+z
+" style="fill: #385164; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="67.5855" y="7.8426" transform="rotate(-0 67.5855 7.8426)">narrow</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="136.917" y="7.8426" transform="rotate(-0 136.917 7.8426)">retry</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(65.158375 68.765064)">Approved step-up</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'" transform="translate(77.85775 78.367251)">NEW epoch</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 101.763 38.256164 
+Q 101.763 47.62027 101.763 55.978146 
+" style="fill: none; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+    <path d="M 103.363 52.778146 
+L 101.763 55.978146 
+L 100.163 52.778146 
+z
+" style="fill: #385164; stroke: #385164; stroke-width: 0.9; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: start" x="111.528" y="50.575953" transform="rotate(-0 111.528 50.575953)">approval</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(6.066 102.064476)">B1: initial policy persists</text>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'" transform="translate(6.066 110.46639)">P1: subsequent dispatch uses narrowed policy</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7debe0c6d9">
+   <rect x="2.16" y="2.16" width="195.3" height="113.652"/>
+  </clipPath>
+ </defs>
+</svg>
