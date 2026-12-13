@@ -57,8 +57,12 @@ class Block:
 
 
 def read_manuscript(path: Path = SOURCE) -> list[Block]:
+    return parse_manuscript(path.read_text(encoding="utf-8"))
+
+
+def parse_manuscript(text: str) -> list[Block]:
     """Parse the deliberately small publication markup, preserving every block."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = text.splitlines()
     blocks, paragraph = [], []
 
     def flush():

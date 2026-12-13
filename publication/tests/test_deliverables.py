@@ -13,11 +13,13 @@ def test_deliverables_verify():
 
 def test_paper_uses_real_flow_instead_of_manual_page_padding():
     result = verify(Path("."))
-    assert result["report_docx_page_breaks"] == 29
+    assert result["report_docx_page_breaks"] == 4
     assert result["paper_docx_page_breaks"] == 0
     assert result["paper_embedded_figures"] == 5
     assert min(result["paper_words_per_page"]) >= 280
     assert result["paper_text_words"] >= 5000
+    assert result["report_embedded_figures"] == 8
+    assert min(result["report_words_per_page"][6:]) >= 130
 
 
 def test_secret_scan_decompresses_docx_xml(tmp_path):

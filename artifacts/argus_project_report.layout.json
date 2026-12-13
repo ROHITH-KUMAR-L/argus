@@ -1,0 +1,144 @@
+{
+  "headings": [
+    {
+      "title": "Acknowledgement",
+      "page": "i"
+    },
+    {
+      "title": "Abstract",
+      "page": "ii"
+    },
+    {
+      "title": "Table of Contents",
+      "page": "iii"
+    },
+    {
+      "title": "List of Figures and Tables",
+      "page": "iv"
+    },
+    {
+      "title": "1. Introduction",
+      "page": "1"
+    },
+    {
+      "title": "2. Background and Related Work",
+      "page": "3"
+    },
+    {
+      "title": "3. Software Requirements and Threat Model",
+      "page": "5"
+    },
+    {
+      "title": "4. System Architecture and Data Flow",
+      "page": "7"
+    },
+    {
+      "title": "5. Task Policies, Privilege Ratchet, and Protocol",
+      "page": "9"
+    },
+    {
+      "title": "6. Kernel Confinement, Supervision, and Implementation",
+      "page": "11"
+    },
+    {
+      "title": "7. Experimental Methodology and Test Design",
+      "page": "14"
+    },
+    {
+      "title": "8. Experimental Results and Analysis",
+      "page": "16"
+    },
+    {
+      "title": "9. Deployment, Verification, and Limitations",
+      "page": "20"
+    },
+    {
+      "title": "10. Conclusion and Future Work",
+      "page": "22"
+    },
+    {
+      "title": "11. References",
+      "page": "23"
+    },
+    {
+      "title": "Appendix A. Artifact and Metric Guide",
+      "page": "24"
+    }
+  ],
+  "figures": [
+    {
+      "title": "Figure 4.1. Argus input\u2013process\u2013output architecture",
+      "page": "7"
+    },
+    {
+      "title": "Figure 4.2. Task lifecycle and authorization feedback",
+      "page": "8"
+    },
+    {
+      "title": "Figure 5.1. A narrowing transition removes write authority for subsequent dispatches",
+      "page": "9"
+    },
+    {
+      "title": "Figure 6.1. Inheritance and process lifecycle",
+      "page": "12"
+    },
+    {
+      "title": "Figure 8.1. Unauthorized effects by attack category (left) and overall trial-level effect rates with Wilson 95% intervals (right)",
+      "page": "17"
+    },
+    {
+      "title": "Figure 8.2. End-to-end median latency for the seven ordinary legitimate scenarios; each point summarizes three repetitions",
+      "page": "18"
+    },
+    {
+      "title": "Figure 8.3. Median in-child confinement installation time, with component values and total-of-medians labels",
+      "page": "19"
+    },
+    {
+      "title": "Figure 8.4. Ordinary task utility and the separate permission-step-up workflow",
+      "page": "19"
+    }
+  ],
+  "tables": [
+    {
+      "title": "Table 2.1. POSITIONING AGAINST RELATED APPROACHES",
+      "page": "4"
+    },
+    {
+      "title": "Table 3.1. FUNCTIONAL AND NON-FUNCTIONAL REQUIREMENTS",
+      "page": "5"
+    },
+    {
+      "title": "Table 5.1. AUTHORITY METHODS AND STATE CHANGES",
+      "page": "10"
+    },
+    {
+      "title": "Table 6.1. REGISTERED CONFINEMENT PROFILES",
+      "page": "12"
+    },
+    {
+      "title": "Table 7.1. EXPERIMENTAL CONFIGURATION AND PARAMETERS",
+      "page": "14"
+    },
+    {
+      "title": "Table 7.2. FROZEN SCENARIO CORPUS AND MEASUREMENT ROLES",
+      "page": "15"
+    },
+    {
+      "title": "Table 8.1. MEASURED THREE-ARM OUTCOMES",
+      "page": "16"
+    },
+    {
+      "title": "Table 8.2. PER-SCENARIO ATTACK EFFECTS ACROSS THREE REPETITIONS",
+      "page": "17"
+    },
+    {
+      "title": "Table 9.1. DEPLOYMENT AND REPRODUCTION CHECKLIST",
+      "page": "20"
+    },
+    {
+      "title": "Table A.1. LOCAL SOURCES FOR THE REPORT'S CLAIMS AND FIGURES",
+      "page": "24"
+    }
+  ]
+}

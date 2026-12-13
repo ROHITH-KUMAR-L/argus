@@ -54,5 +54,21 @@ glyph coverage, source-data agreement, decompressed-DOCX secret scanning, and
 embedded images. Visual inspection is still required; numerical page counts do
 not establish design quality.
 
-The project-report generator remains separate under `publication/report/`.
-This paper revision does not claim to have redesigned the report or a slide deck.
+## Corrected project report
+
+`publication/report/manuscript.md` expands explicit verified paper sections with
+report-specific requirements, protocol, implementation, deployment, and evidence
+guidance. It follows the separate supplied report reference, not the paper's
+two-column layout. Build it with:
+
+```bash
+uv run python -m publication.report.figures
+uv run python -m publication.report.build_report
+```
+
+The verified report PDF is 30 A4 pages including six formal front-matter pages.
+It has eight embedded figures, ten tables, 12-point serif body text, measured
+contents/list page references, Roman front numbering, and Arabic chapter
+numbering. `artifacts/argus_project_report.layout.json` records those destinations.
+The editable DOCX uses separate numbering sections; its rendered pagination
+depends on the installed Word-compatible renderer. No slide deck is changed.

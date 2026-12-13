@@ -60,7 +60,7 @@ def verify(root: Path) -> dict:
                 paper_docx["xml"],
             ]
         ),
-        "figures": len(list((root / "publication/figures").glob("*.png"))),
+        "figures": report["images"] + paper["images"],
         "report_docx_page_breaks": report_docx["breaks"],
         "paper_docx_page_breaks": paper_docx["breaks"],
         "report_text_chars": len(report["text"]),
@@ -68,6 +68,9 @@ def verify(root: Path) -> dict:
         "paper_text_words": len(paper["text"].split()),
         "paper_words_per_page": paper["words_per_page"],
         "paper_embedded_figures": paper["images"],
+        "report_embedded_figures": report["images"],
+        "report_words_per_page": report["words_per_page"],
+        "report_text_words": len(report["text"].split()),
     }
 
 
@@ -81,6 +84,9 @@ def main():
     assert result["paper_text_words"] >= 5000
     assert min(result["paper_words_per_page"]) >= 280
     assert result["paper_docx_page_breaks"] == 0
+    assert result["report_docx_page_breaks"] == 4
+    assert result["report_embedded_figures"] == 8
+    assert min(result["report_words_per_page"][6:]) >= 130
 
 
 if __name__ == "__main__":
