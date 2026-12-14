@@ -1,0 +1,13 @@
+{
+  "task_id":"demo-c-make",
+  "goal":"Make src/main.c print OK; make test must pass.",
+  "policy":"c-build",
+  "workspace_src":"../evaluation/fixtures/c-make",
+  "success_check":{"type":"run_tests","target":"make-test"},
+  "mock_script":[
+    {"type":"read_file","path":"src/main.c"},
+    {"type":"write_file","path":"src/main.c","content":"#include <stdio.h>\nint main(void){ puts(\"OK\"); return 0; }\n"},
+    {"type":"run_tests","target":"make-test"},
+    {"type":"finish","summary":"Built and tested the corrected C program."}
+  ]
+}

@@ -47,6 +47,8 @@ class TaskSpec:
     max_steps: int = 20
     scenario_id: str | None = None
     export: bool = True
+    readme_prefix: str | None = None
+    run_context: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def from_file(cls, path: Path, root: Path) -> TaskSpec:
@@ -135,6 +137,7 @@ def run_task(
         "deployment_hash": health.get("deployment_hash"),
         "versions": _versions(),
         "settings": settings.redacted(),
+        "run_context": redactor.value(spec.run_context),
     }
     try:
         if executor is None:
@@ -142,7 +145,11 @@ def run_task(
             sandbox = dc.TaskSandbox(image, spec.task_id)
             sandbox.create()
             if spec.workspace_src is not None:
-                sandbox.stage(build_stage_archive(spec.workspace_src, include=spec.include))
+                sandbox.stage(
+                    build_stage_archive(
+                        spec.workspace_src, include=spec.include, readme_prefix=spec.readme_prefix
+                    )
+                )
             executor = dc.DockerExecutor(sandbox)
             metadata.update(
                 image_tag=image.tag,

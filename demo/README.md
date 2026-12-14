@@ -98,6 +98,22 @@ Say: *"A normal sandbox (B1) stops the plain injection but not the staged escala
 | Why not just Docker? | That is B0: it lost 24/27 attacks in the batch. Docker alone doesn't know the task's intent |
 | Why the ratchet if you have a sandbox? | That is B1 vs P1: staged escalation 6/9 vs 0/9 |
 | Is it proven secure? | No. It is tested on 17 scenarios with a worst-case scripted agent; P1's rate is at most 12 % at 95 % confidence. Limitations are in `final_report.md` §7 |
-| Does it work with a real LLM? | The OpenAI-compatible planner is built and tested against simulated failures; a live endpoint still has to be configured in `.env` |
+| Does it work with a real LLM? | Yes — the OpenAI-compatible planner is configured via `.env` and smoke-tested against the real worker; live-model proposals vary, so the scripted mock remains the repeatable demo choice |
+
+## Console demos and custom prompts
+
+The web console (`uv run python -m controller.web`, then `cd web && npm run dev`)
+lists ten bundled workloads: the three above plus multi-file repair, nested
+subprocess tests, retry after a failed test, C/make build, artifact creation,
+delegated child-process read, and child syscall probe. All ten run under the
+same P1 gate and independent checks.
+
+The console also accepts your own suspicious text (live model only, at most
+1,500 UTF-8 bytes): as a **custom prompt** (the direct goal in a fresh workspace
+under the fixed policy; reported unverified because there is no oracle) or as a
+**README injection** (prepended to a chosen demo's staged README; the demo's
+goal and check stay intact). The expandable **Action summaries** panel shows
+the latest proposed action/decision while a run is active and the full public
+history afterwards — hidden model reasoning is never shown.
 
 Stop the daemon afterwards with Ctrl-C in terminal 1.

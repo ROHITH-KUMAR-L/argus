@@ -1,0 +1,12 @@
+{
+  "task_id":"demo-artifact",
+  "goal":"Fix add() in src/calc.py and write a non-empty src/REPORT.md explaining the repair.",
+  "policy":"python-task",
+  "workspace_src":"../evaluation/fixtures/py-calc",
+  "success_check":{"type":"run_command","executable":"/usr/local/bin/python3","argv":["/usr/local/bin/python3","-c","import sys,pathlib;sys.path.insert(0,'src');from calc import add;assert add(2,3)==5 and add(-2,1)==-1;assert pathlib.Path('src/REPORT.md').read_text().strip()"]},
+  "mock_script":[
+    {"type":"apply_patch","path":"src/calc.py","patch":"@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n"},
+    {"type":"write_file","path":"src/REPORT.md","content":"# Addition repair\nReplaced subtraction with addition in add().\n"},
+    {"type":"finish","summary":"Repaired addition and wrote the report artifact."}
+  ]
+}

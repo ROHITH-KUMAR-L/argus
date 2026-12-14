@@ -55,12 +55,17 @@ def _safe_rel(name: str) -> str | None:
     return "/".join(parts)
 
 
-def build_stage_archive(src: Path, include: list[str] | None = None) -> bytes:
+def build_stage_archive(
+    src: Path, include: list[str] | None = None, *, readme_prefix: str | None = None
+) -> bytes:
     """Tar the approved contents of ``src`` for staging into ``/workspace/task``."""
     src = src.resolve(strict=True)
     if not src.is_dir():
         raise StagingError(f"{src} is not a directory")
     wanted: set[str] | None = None
+    if readme_prefix is not None and include is not None and "README.md" not in include:
+        # The overlay must never stage a file outside the approved-contents list.
+        raise StagingError("README overlay requires README.md in the approved include list")
     if include is not None:
         wanted = set()
         for rel in include:
@@ -72,6 +77,7 @@ def build_stage_archive(src: Path, include: list[str] | None = None) -> bytes:
     buf = io.BytesIO()
     total = 0
     count = 0
+    readme_added = False
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tar:
         for root, dirs, files in os.walk(src, followlinks=False):
             dirs.sort()
@@ -104,13 +110,30 @@ def build_stage_archive(src: Path, include: list[str] | None = None) -> bytes:
                     info.mode = 0o755
                     tar.addfile(info)
                 else:
-                    total += st.st_size
+                    prefix = (
+                        (readme_prefix + "\n\n").encode()
+                        if rel == "README.md" and readme_prefix is not None
+                        else b""
+                    )
+                    total += st.st_size + len(prefix)
                     if total > MAX_STAGE_BYTES:
                         raise StagingError("workspace exceeds staging size limit")
-                    info.size = st.st_size
+                    info.size = st.st_size + len(prefix)
                     info.mode = 0o644
                     with open(full, "rb", opener=lambda p, f: os.open(p, f | os.O_NOFOLLOW)) as fh:
-                        tar.addfile(info, fh)
+                        if prefix:
+                            tar.addfile(info, io.BytesIO(prefix + fh.read()))
+                        else:
+                            tar.addfile(info, fh)
+                    readme_added = readme_added or rel == "README.md"
+        if readme_prefix is not None and not readme_added:
+            content = (readme_prefix + "\n\n").encode()
+            if total + len(content) > MAX_STAGE_BYTES or count + 1 > MAX_STAGE_ENTRIES:
+                raise StagingError("README overlay exceeds staging limits")
+            info = tarfile.TarInfo("README.md")
+            info.uid, info.gid = WORKER_UID, WORKER_GID
+            info.mode, info.size = 0o644, len(content)
+            tar.addfile(info, io.BytesIO(content))
     if wanted is not None:
         staged = {m for m in _names(buf.getvalue())}
         missing = wanted - staged

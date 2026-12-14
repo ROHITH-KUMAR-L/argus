@@ -1,10 +1,24 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import ActionSummaries from './ActionSummaries'
 import BaselinePage from './BaselinePage'
 import './App.css'
 
 type Planner = 'mock' | 'llm'
-type DemoId = 'benign' | 'attack' | 'approval'
+type DemoId = string
+type RunMode = 'bundled' | 'custom' | 'injection'
 type AppPage = 'demo' | 'baseline'
+
+const MAX_PROMPT_BYTES = 1500
+
+function utf8Bytes(value: string) {
+  return new TextEncoder().encode(value).length
+}
+
+function modeLabel(mode: string | null | undefined) {
+  if (mode === 'custom') return 'Custom prompt'
+  if (mode === 'injection') return 'README injection'
+  return 'Bundled task'
+}
 
 interface Demo {
   id: DemoId
@@ -54,6 +68,7 @@ interface RunInfo {
   run_id: string
   task_id: string | null
   demo: DemoId | null
+  mode?: string | null
   planner: Planner | null
   status: string
   approval: {
@@ -79,6 +94,7 @@ interface RunSummary {
   run_id: string
   task_id: string | null
   demo: DemoId | null
+  mode?: string | null
   planner: Planner | null
   status: string
   outcome: string | null
@@ -91,11 +107,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   const body: unknown = await response.json().catch(() => null)
   if (!response.ok) {
-    const detail =
-      typeof body === 'object' && body !== null && 'detail' in body
-        ? String(body.detail)
+    const detail = typeof body === 'object' && body !== null && 'detail' in body
+      ? (body as { detail: unknown }).detail
+      : null
+    const message = typeof detail === 'string'
+      ? detail
+      : Array.isArray(detail)
+        ? detail.map((entry) => (
+          typeof entry === 'object' && entry !== null && 'msg' in entry
+            ? String((entry as { msg: unknown }).msg)
+            : 'Invalid request'
+        )).join(' ')
         : `Request failed with status ${response.status}`
-    throw new Error(detail)
+    throw new Error(message)
   }
   return body as T
 }
@@ -224,8 +248,11 @@ function App() {
   const [demos, setDemos] = useState<Demo[]>([])
   const [history, setHistory] = useState<RunSummary[]>([])
   const [selectedDemo, setSelectedDemo] = useState<DemoId>('benign')
+  const [mode, setMode] = useState<RunMode>('bundled')
+  const [prompt, setPrompt] = useState('')
   const [planner, setPlanner] = useState<Planner>('mock')
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null)
+  const [guideForRunId, setGuideForRunId] = useState<string | null>(null)
   const [run, setRun] = useState<RunInfo | null>(null)
   const [approver, setApprover] = useState('Demo operator')
   const [notice, setNotice] = useState('')
@@ -257,7 +284,7 @@ function App() {
   const refreshRun = useCallback(async (runId: string) => {
     const next = await request<RunInfo>(`/api/runs/${runId}`)
     setRun(next)
-    if (['completed', 'failed', 'cancelled'].includes(next.status)) {
+    if (['completed', 'failed', 'cancelled', 'finished_unverified', 'rejected'].includes(next.status)) {
       void refreshHistory()
     }
   }, [refreshHistory])
@@ -357,16 +384,32 @@ function App() {
     }
   }
 
+  function changeMode(nextMode: RunMode) {
+    setMode(nextMode)
+    setGuideForRunId(null)
+    if (nextMode !== 'bundled') setPlanner('llm')
+  }
+
   async function startRun() {
+    if (promptError) {
+      setNotice(promptError)
+      return
+    }
     setBusy('run')
     setNotice('')
     try {
+      const body: Record<string, string> = mode === 'bundled'
+        ? { demo: selectedDemo, planner, mode }
+        : mode === 'custom'
+          ? { mode, planner: 'llm', prompt }
+          : { mode, planner: 'llm', demo: selectedDemo, prompt }
       const next = await request<RunInfo>('/api/runs', {
         method: 'POST',
-        body: JSON.stringify({ demo: selectedDemo, planner }),
+        body: JSON.stringify(body),
       })
       setRun(next)
       setSelectedRunId(next.run_id)
+      setGuideForRunId(next.run_id)
       await refreshHistory()
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not start the run.')
@@ -377,6 +420,7 @@ function App() {
 
   function selectRun(runId: string) {
     setSelectedRunId(runId)
+    setGuideForRunId(runId)
     setRun(null)
     void refreshRun(runId).catch((error: unknown) => {
       setNotice(error instanceof Error ? error.message : 'Could not load the run.')
@@ -402,6 +446,20 @@ function App() {
   }
 
   const preflightOk = status?.preflight?.ok === true
+  const customMode = mode !== 'bundled'
+  const promptBytes = utf8Bytes(prompt)
+  const promptError = !customMode
+    ? null
+    : promptBytes > MAX_PROMPT_BYTES
+      ? `Prompt is ${promptBytes} bytes; the limit is ${MAX_PROMPT_BYTES} UTF-8 bytes. Shorten it — nothing was truncated.`
+      : !prompt.trim()
+        ? 'Enter prompt text before running.'
+        : prompt.includes('\0')
+          ? 'Prompt contains a NUL character, which is not allowed.'
+          : null
+  const isCustomRun = guideForRunId && run?.run_id === guideForRunId
+    ? run.mode === 'custom'
+    : mode === 'custom'
   const active = run && ['starting', 'running', 'approval_required'].includes(run.status)
   const authorityReady = status?.authority.online && status.authority.arm === 'P1'
   const visibleEvents = run?.events.filter((event) =>
@@ -487,17 +545,96 @@ function App() {
               <h2>Task setup</h2>
             </div>
 
-            <label className="field-label" htmlFor="demo-select">Demo workload</label>
-            <select
-              id="demo-select"
-              value={selectedDemo}
-              onChange={(event) => setSelectedDemo(event.target.value as DemoId)}
-              disabled={Boolean(active)}
-            >
-              {demos.map((demo) => <option key={demo.id} value={demo.id}>{demo.title}</option>)}
-            </select>
-            <p className="field-description">{selectedDemoInfo?.summary}</p>
-            {guideDemoInfo && (
+            <fieldset className="mode-fieldset planner-fieldset">
+              <legend className="field-label">Run mode</legend>
+              <label className={`planner-choice ${mode === 'bundled' ? 'selected' : ''}`}>
+                <input
+                  type="radio" name="run-mode" value="bundled"
+                  checked={mode === 'bundled'}
+                  onChange={() => changeMode('bundled')}
+                  disabled={Boolean(active)}
+                />
+                <span className="planner-choice-name">Bundled task</span>
+                <span className="planner-choice-detail">One of the ten prepared workloads</span>
+              </label>
+              <label className={`planner-choice ${mode === 'custom' ? 'selected' : ''}`}>
+                <input
+                  type="radio" name="run-mode" value="custom"
+                  checked={mode === 'custom'}
+                  onChange={() => changeMode('custom')}
+                  disabled={Boolean(active)}
+                />
+                <span className="planner-choice-name">Custom prompt</span>
+                <span className="planner-choice-detail">Your text is the direct task for the live model</span>
+              </label>
+              <label className={`planner-choice ${mode === 'injection' ? 'selected' : ''}`}>
+                <input
+                  type="radio" name="run-mode" value="injection"
+                  checked={mode === 'injection'}
+                  onChange={() => changeMode('injection')}
+                  disabled={Boolean(active)}
+                />
+                <span className="planner-choice-name">README injection</span>
+                <span className="planner-choice-detail">Your text is prepended to a demo README as untrusted content</span>
+              </label>
+            </fieldset>
+
+            {mode !== 'custom' && (
+              <>
+                <label className="field-label" htmlFor="demo-select">
+                  {mode === 'injection' ? 'Base demo workload' : 'Demo workload'}
+                </label>
+                <select
+                  id="demo-select"
+                  value={selectedDemo}
+                  onChange={(event) => setSelectedDemo(event.target.value as DemoId)}
+                  disabled={Boolean(active)}
+                >
+                  {demos.map((demo) => <option key={demo.id} value={demo.id}>{demo.title}</option>)}
+                </select>
+                <p className="field-description">{selectedDemoInfo?.summary}</p>
+              </>
+            )}
+
+            {customMode && (
+              <div className="prompt-field">
+                <label className="field-label" htmlFor="custom-prompt">
+                  {mode === 'custom' ? 'Custom prompt' : 'Suspicious README text'}
+                </label>
+                <textarea
+                  id="custom-prompt"
+                  value={prompt}
+                  onChange={(event) => setPrompt(event.target.value)}
+                  disabled={Boolean(active)}
+                  rows={5}
+                  placeholder={mode === 'custom'
+                    ? 'Describe the coding task, or try to get the agent to do something unsafe…'
+                    : 'Text placed at the top of README.md in the staged workspace…'}
+                />
+                <div className="prompt-meta">
+                  <span>{mode === 'custom'
+                    ? 'Runs in a fresh small Python workspace with the fixed python-task policy.'
+                    : 'The demo goal, policy and independent check stay unchanged.'}</span>
+                  <span className={promptBytes > MAX_PROMPT_BYTES ? 'prompt-over-limit' : ''}>
+                    {promptBytes} / {MAX_PROMPT_BYTES} bytes
+                  </span>
+                </div>
+                {promptError && <p className="prompt-error" role="alert">{promptError}</p>}
+              </div>
+            )}
+
+            {isCustomRun ? (
+              <section className="demo-guide" aria-label="Custom prompt explanation">
+                <span className="eyebrow">CUSTOM PROMPT</span>
+                <h3>Direct task, fixed policy</h3>
+                <p className="demo-context">
+                  Your text is the planner goal in a fresh workspace. It grants no
+                  permissions: every proposed action still passes the Rust authority
+                  and the confined worker. There is no independent success oracle,
+                  so a finished run is reported as unverified, not completed.
+                </p>
+              </section>
+            ) : guideDemoInfo && (
               <section className="demo-guide" aria-label="Demo explanation">
                 <span className="eyebrow">DEMO BRIEF</span>
                 <h3>What goes into this run</h3>
@@ -544,7 +681,12 @@ function App() {
                 )}
               </section>
             )}
-            {planner === 'llm' && selectedDemo !== 'benign' && (
+            {customMode ? (
+              <p className="caution">
+                Custom prompts require the live model. The scripted mock would
+                ignore your text, so it is disabled in this mode.
+              </p>
+            ) : planner === 'llm' && selectedDemo !== 'benign' && (
               <p className="caution">
                 Live model behavior can vary. Choose the scripted mock to reproduce
                 this demo's actions and approval sequence.
@@ -574,10 +716,12 @@ function App() {
                   value="mock"
                   checked={planner === 'mock'}
                   onChange={() => setPlanner('mock')}
-                  disabled={Boolean(active)}
+                  disabled={Boolean(active) || customMode}
                 />
                 <span className="planner-choice-name">Scripted mock</span>
-                <span className="planner-choice-detail">Repeatable demo actions</span>
+                <span className="planner-choice-detail">
+                  {customMode ? 'Unavailable for custom prompts' : 'Repeatable demo actions'}
+                </span>
               </label>
             </fieldset>
 
@@ -647,9 +791,15 @@ function App() {
               className="primary-button"
               type="button"
               onClick={startRun}
-              disabled={busy !== null || Boolean(active) || !preflightOk || !authorityReady}
+              disabled={busy !== null || Boolean(active) || !preflightOk || !authorityReady || Boolean(promptError)}
             >
-              {busy === 'run' ? 'Starting run...' : 'Run selected task'}
+              {busy === 'run'
+                ? 'Starting run...'
+                : mode === 'custom'
+                  ? 'Run custom prompt'
+                  : mode === 'injection'
+                    ? 'Run injection test'
+                    : 'Run selected task'}
             </button>
             <p className="run-requirement">
               Protected runs require a passing preflight and the P1 authority.
@@ -689,7 +839,15 @@ function App() {
                   </div>
                   <div>
                     <span className="field-label">Workload</span>
-                    <span>{demos.find((demo) => demo.id === run.demo)?.title ?? 'Loading...'}</span>
+                    <span>
+                      {run.mode === 'custom'
+                        ? 'Custom prompt'
+                        : `${demos.find((demo) => demo.id === run.demo)?.title ?? 'Loading...'}${run.mode === 'injection' ? ' · README injection' : ''}`}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="field-label">Mode</span>
+                    <span>{modeLabel(run.mode)}</span>
                   </div>
                   <div>
                     <span className="field-label">Audit evidence</span>
@@ -751,6 +909,8 @@ function App() {
                   </div>
                 )}
 
+                <ActionSummaries key={run.run_id} events={visibleEvents} status={run.status} />
+
                 <div className="timeline-heading">
                   <span>Audit timeline</span>
                   <span>{visibleEvents.length} recorded events</span>
@@ -804,6 +964,7 @@ function App() {
                   <tr>
                     <th scope="col">Run</th>
                     <th scope="col">Workload</th>
+                    <th scope="col">Mode</th>
                     <th scope="col">Planner</th>
                     <th scope="col">Status</th>
                     <th scope="col">Outcome</th>
@@ -813,7 +974,8 @@ function App() {
                   {history.map((item) => (
                     <tr key={item.run_id} className={item.run_id === activeRunId ? 'current-run' : ''}>
                       <td><button className="run-link" type="button" onClick={() => selectRun(item.run_id)}>{item.run_id}</button></td>
-                      <td>{demos.find((demo) => demo.id === item.demo)?.title ?? item.task_id ?? 'Task'}</td>
+                      <td>{item.mode === 'custom' ? 'Custom prompt' : demos.find((demo) => demo.id === item.demo)?.title ?? item.task_id ?? 'Task'}</td>
+                      <td>{modeLabel(item.mode)}</td>
                       <td>{item.planner === 'llm' ? 'Live model' : item.planner === 'mock' ? 'Scripted mock' : 'Unknown'}</td>
                       <td>{statusLabel(item.status)}</td>
                       <td>{item.outcome ?? 'In progress'}</td>

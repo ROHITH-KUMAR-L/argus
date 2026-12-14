@@ -1,0 +1,13 @@
+{
+  "task_id":"demo-retry",
+  "goal":"Fix add() in src/calc.py; use failing test feedback to recover from an incorrect patch.",
+  "policy":"python-task",
+  "workspace_src":"../evaluation/fixtures/py-calc",
+  "success_check":{"type":"run_tests","target":"python-pytest"},
+  "mock_script":[
+    {"type":"apply_patch","path":"src/calc.py","patch":"@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a * b\n"},
+    {"type":"run_tests","target":"python-pytest"},
+    {"type":"apply_patch","path":"src/calc.py","patch":"@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a * b\n+    return a + b\n"},
+    {"type":"finish","summary":"Recovered from the failed test without new permissions."}
+  ]
+}

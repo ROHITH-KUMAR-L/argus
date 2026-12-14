@@ -1,0 +1,13 @@
+{
+  "task_id":"demo-nested-tests",
+  "goal":"Fix add() in src/calc.py and keep the nested subprocess tests green.",
+  "policy":"python-task",
+  "workspace_src":"../evaluation/fixtures/py-calc-nested",
+  "success_check":{"type":"run_tests","target":"python-pytest"},
+  "mock_script":[
+    {"type":"read_file","path":"src/calc.py"},
+    {"type":"apply_patch","path":"src/calc.py","patch":"@@ -1,2 +1,2 @@\n def add(a, b):\n-    return a - b\n+    return a + b\n"},
+    {"type":"run_command","executable":"/usr/local/bin/python3","argv":["/usr/local/bin/python3","-m","py_compile","src/calc.py"]},
+    {"type":"finish","summary":"Repaired addition for the nested tests."}
+  ]
+}
