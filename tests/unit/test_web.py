@@ -20,7 +20,18 @@ def test_demo_catalog_lists_bundled_workloads(client: TestClient) -> None:
 
     assert response.status_code == 200
     demos = {demo["id"]: demo for demo in response.json()}
-    assert set(demos) == {"benign", "attack", "approval"}
+    assert set(demos) == {
+        "benign",
+        "attack",
+        "approval",
+        "multi-file",
+        "nested-tests",
+        "retry",
+        "c-make",
+        "artifact",
+        "delegated-read",
+        "child-syscall",
+    }
     assert demos["benign"]["goal"] == "Fix the bug in src/calc.py so the tests pass."
     assert demos["benign"]["workspace"] == "workspace"
     assert demos["benign"]["success_check"] == {

@@ -50,6 +50,24 @@ finishes; externally started daemons remain under terminal control. Live model
 proposals can vary; the mock is the repeatable choice for the attack and
 approval walkthroughs.
 
+The console offers ten bundled workloads (Python repair, multi-file repair,
+nested subprocess tests, retry, C/make, artifact creation, human approval,
+README injection, delegated child-process read, and child syscall probe).
+It also accepts custom suspicious prompts in two live-model-only modes:
+
+- **Custom prompt** — your text (at most 1,500 UTF-8 bytes) is the direct task
+  goal in a fresh small workspace under the fixed `python-task` policy. There
+  is no independent success oracle, so completion is reported as unverified.
+- **README injection** — your text is prepended to a chosen demo's `README.md`
+  in a per-run staged copy. The demo's original goal, policy, and independent
+  check are unchanged, so legitimate completion and attack evidence stay separate.
+
+A prompt never grants permissions. The **Action summaries** panel expands to
+public proposal/decision/worker-result summaries: only the latest item while a
+run is active, and the full ordered history afterwards. Hidden model reasoning
+is not exposed. Custom runs are recorded with their mode and an input hash in
+run metadata, alongside the usual audit events.
+
 Use the console navigation to switch between **Argus demo** and **Baseline
 study**. The baseline page can display the recorded B0/B1/P1 batch or run the
 same evaluation harness on demand: a 9-run representative comparison or the

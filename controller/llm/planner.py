@@ -86,7 +86,7 @@ def _tool_catalog() -> str:
 
 
 def _clip(v: Any) -> str:
-    s = v if isinstance(v, str) else json.dumps(v, default=str)
+    s = v if isinstance(v, str) else json.dumps(v, default=str, ensure_ascii=False)
     return s if len(s) <= MAX_ITEM_CHARS else s[:MAX_ITEM_CHARS] + " …[truncated]"
 
 

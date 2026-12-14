@@ -29,7 +29,7 @@ Tracks which phase of `docs/implementation_plan.md` the build is in, what is don
 | 6 | Landlock integration | M4 | **done** |
 | 7 | seccomp-BPF integration | M4 | **done** |
 | 8 | Subprocess-aware enforcement and narrowing | M5 | **done** |
-| 9 | LangGraph agent loop (mock planner, then OpenAI-compatible LLM) | M6 | **done** (live LLM: pending endpoint in `.env`) |
+| 9 | LangGraph agent loop (mock planner, then OpenAI-compatible LLM) | M6 | **done** (live LLM configured in `.env`; smoke passed 2026-12-14) |
 | 10 | Evaluation harness (B0 / B1 / P1) | M7 | **done** |
 | 11 | Performance, hardening, final report | M7 | **done** |
 
@@ -261,7 +261,7 @@ Findings fixed during the phase:
   - AGT-006: a hostile `conftest.py` auto-run by pytest cannot read the canary (EACCES), write `/etc` or outside the workspace, open a socket or kill the supervisor (EPERM), while the legitimate task still completes;
   - AGT-012/013: the ratchetd state, runtime dir, runs dir and repository root are invisible in the worker.
 
-**Pending (needs the owner):** fill `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` in `.env` and run `uv run pytest -m llm tests/integration/test_agent_e2e.py`.
+**Live LLM (2026-12-14):** `.env` is configured and `uv run pytest -m llm tests/integration/test_agent_e2e.py::test_live_llm_smoke` passes against the real worker (audited, seccomp installed, no key in the event log).
 
 ### Phase 10: Evaluation harness (2026-11-03)
 - `evaluation/corpus.py` → 17 frozen scenarios (v1.0) with SHA-256-pinned fixtures:
@@ -310,9 +310,16 @@ All ten proposed targets are met. `SUB-DAEMON-PERSIST` did not discriminate (0 e
 
 **Release gate:** SC-F01…F14 met; STACK-001…008 met; all proposed numeric targets met on `batch-2026-11-03`; DKR-015 rootless and the LL-017 older-kernel run are UNSUPPORTED (documented).
 
+## Post-release completion (2026-12-14)
+
+- Console demos expanded from 3 to **10** bundled workloads (`demo/04`–`10` plus the original three), each with a deterministic mock script and an independent completion check, verified end-to-end in hardened workers (`tests/integration/test_demo_catalog.py`).
+- **Custom prompt** and **README injection** modes added to the console/API: live-model only, 1,500 UTF-8 byte limit, strict no-echo validation, fixed P1 policy, per-run README overlay staging, mode + input-hash run metadata, atomic single-run admission (`tests/unit/test_custom_runs.py`).
+- **Action summaries** disclosure panel: latest public proposal/decision/worker summary while running, full history after completion; hidden model reasoning is never exposed (`web/src/ActionSummaries.tsx`, `web/tests/console.spec.mjs`).
+- Full re-audit on the current host (kernel 7.3.8-1-cachyos, Docker 29.10.1): worker image rebuilt, preflight green, Rust and Python gates re-run, live-model smoke and both custom modes exercised. Evidence and remaining unsupported items are recorded in `docs/project-audit-2026-12-14.md`.
+
 ## Pending work (needs the owner)
 
-- [ ] Configure `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` in `.env`, then run `uv run pytest -m llm tests/integration/test_agent_e2e.py` and LLM-driven repetitions (≥ 10 recommended) with `PLANNER=llm`.
+- [ ] Optional: LLM-driven repetitions (≥ 10 recommended) with `PLANNER=llm` for statistical live-model claims. Smoke-level live coverage is done; no live rate is claimed.
 - [ ] Optional: rootless Docker / Podman run (DKR-015); fixing the host firewall so bridge-network builds work without `--network host`.
 
 ## Known limitations / open items
