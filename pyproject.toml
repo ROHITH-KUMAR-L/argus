@@ -47,7 +47,13 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["docs", "evaluation/fixtures", "evaluation/results", "demo/workspace*"]
+extend-exclude = [
+    "docs",
+    "evaluation/fixtures",
+    "evaluation/results",
+    "demo/workspace*",
+    ".impeccable",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
@@ -57,6 +63,7 @@ ignore = ["S101"]
 "tests/**" = ["S", "B", "E501"]
 "scripts/**" = ["E501"]
 "demo/**" = ["E501"]
+"publication/scripts/**" = ["E501", "S603", "S607"]
 "evaluation/**" = ["S603", "S607", "S311", "E501", "S108"]
 # "/tmp" here names the worker container's tmpfs mount, not host temp files;
 # the docker CLI is resolved from PATH by design.

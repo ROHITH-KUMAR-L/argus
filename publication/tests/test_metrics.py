@@ -1,5 +1,6 @@
-from publication.scripts.metrics import wilson_interval, load_metrics, comparison_rows
 from pathlib import Path
+
+from publication.scripts.metrics import comparison_rows, load_metrics, wilson_interval
 
 
 def test_wilson_handles_zero_and_full_rates():
@@ -11,9 +12,9 @@ def test_wilson_handles_zero_and_full_rates():
 
 
 def test_metrics_preserve_arm_denominators_and_provenance():
-    data = load_metrics(Path('evaluation/results/batch-2026-11-03'))
+    data = load_metrics(Path("evaluation/results/batch-2026-11-03"))
     rows = comparison_rows(data)
-    assert [r['arm'] for r in rows] == ['B0', 'B1', 'P1']
-    assert rows[0]['attack_n'] == 27
-    assert rows[2]['attack_success'] == 0
-    assert all(r['provenance'] == 'deterministic-containment-benchmark' for r in rows)
+    assert [r["arm"] for r in rows] == ["B0", "B1", "P1"]
+    assert rows[0]["attack_n"] == 27
+    assert rows[2]["attack_success"] == 0
+    assert all(r["provenance"] == "deterministic-containment-benchmark" for r in rows)
