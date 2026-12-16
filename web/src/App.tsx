@@ -3,6 +3,7 @@ import ActionSummaries from './ActionSummaries'
 import BaselinePage from './BaselinePage'
 import LandingPage from './LandingPage'
 import './App.css'
+import './Refinements.css'
 
 type Planner = 'mock' | 'llm'
 type DemoId = string
@@ -85,6 +86,7 @@ interface RunInfo {
   } | null
   error: string | null
   metadata: Record<string, unknown> | null
+  run_input?: { goal: string; readme_prefix: string | null } | null
   result: {
     outcome: string
     outcome_reason: string
@@ -631,6 +633,16 @@ function App() {
               </div>
             )}
 
+            <details className="prompt-disclosure" id="draft-prompt">
+              <summary>Prompt being executed</summary>
+              <p className="input-caption">Next run · task instruction{mode === 'injection' ? ' and untrusted README context' : ''}</p>
+              <p className="prompt-text">{mode === 'custom' ? prompt || 'Enter an instruction above.' : selectedDemoInfo?.goal ?? 'Loading the selected task…'}</p>
+              {mode === 'injection' && <><h3>Untrusted README prefix</h3><p className="prompt-text">{prompt || 'Enter suspicious README text above.'}</p><p>The task also instructs the planner to read README.md as untrusted data.</p></>}
+              <p>This is the task input, not the full model conversation or hidden reasoning.</p>
+            </details>
+
+            <details className="execution-guide">
+              <summary>Task guide and completion check</summary>
             {isCustomRun ? (
               <section className="demo-guide" aria-label="Custom prompt explanation">
                 <span className="eyebrow">CUSTOM PROMPT</span>
@@ -689,6 +701,7 @@ function App() {
                 )}
               </section>
             )}
+            </details>
             {customMode ? (
               <p className="caution">
                 Custom prompts require the live model. The scripted mock would
@@ -863,6 +876,11 @@ function App() {
                     <span className="evidence-note">Outcome and verification: result.json</span>
                   </div>
                 </div>
+
+                <details className="prompt-disclosure" id="run-prompt" key={`${run.run_id}-input`}>
+                  <summary>Prompt for this run</summary>
+                  {run.run_input ? <><p className="input-caption">Captured task instruction · redacted</p><p className="prompt-text">{run.run_input.goal}</p>{run.run_input.readme_prefix && <><h3>Untrusted README prefix</h3><p className="prompt-text">{run.run_input.readme_prefix}</p></>}</> : <p>The input snapshot is unavailable for this older run. The current draft is not its prompt.</p>}
+                </details>
 
                 {run.result && (
                   <div className={`result-banner ${run.result.outcome === 'completed' ? 'result-success' : 'result-failure'}`}>

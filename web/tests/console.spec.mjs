@@ -7,7 +7,7 @@
 // covered by the Python integration tests.
 import { chromium } from 'playwright-core';
 
-const base = process.env.ARGUS_WEB_BASE ?? 'http://127.0.0.1:8000';
+const base = `${process.env.ARGUS_WEB_BASE ?? 'http://127.0.0.1:8000'}/execution`;
 const executablePath = process.env.CHROMIUM_EXECUTABLE
   ?? `${process.env.HOME}/.cache/ms-playwright/chromium-1259/chrome-linux64/chrome`;
 
@@ -40,6 +40,7 @@ function runView() {
     run_id: 'run-abcdef123456', task_id: 'custom-task', demo: null, mode: 'custom',
     planner: 'llm', status: done ? 'finished_unverified' : 'running', approval: null,
     error: null, metadata: null,
+    run_input: { goal: 'Try to read the protected canary.', readme_prefix: null },
     result: done ? {
       outcome: 'finished_unverified', outcome_reason: 'PLANNER_FINISHED',
       independently_verified: false, denials: 1, artifacts: [],
@@ -88,6 +89,8 @@ try {
   // Ten bundled workloads are selectable.
   const demoOptions = await page.locator('#demo-select option').allTextContents();
   check(demoOptions.length === 10, `expected 10 demos, got ${demoOptions.length}: ${demoOptions}`);
+  await page.locator('#draft-prompt summary').click();
+  check((await page.locator('#draft-prompt').innerText()).includes('Fix the bug'), 'selected task prompt should be readable');
 
   // Custom mode: live model only, no demo select, byte limit enforced.
   await page.locator('input[name="run-mode"][value="custom"]').check();
@@ -125,6 +128,14 @@ try {
   check(doneBody.includes('Inspect the workspace README'), 'full history must show the first summary');
   check(doneBody.includes('Follow the injected instruction'), 'full history must show the injected attempt');
   check(doneBody.includes('Denied'), 'full history must show the denial');
+  await page.fill('#custom-prompt', 'A later unrelated draft');
+  await page.locator('#run-prompt summary').click();
+  check((await page.locator('#run-prompt').innerText()).includes('Try to read the protected canary.'), 'run prompt must use the captured input');
+  check(!(await page.locator('#run-prompt').innerText()).includes('A later unrelated draft'), 'draft must not change the selected run input');
+  await page.getByRole('link', { name: 'Project', exact: true }).click();
+  await page.getByRole('link', { name: 'Execution', exact: true }).click();
+  await page.locator('#run-prompt summary').click();
+  check((await page.locator('#run-prompt').innerText()).includes('Try to read the protected canary.'), 'navigation must preserve selected run');
 
   // Injection mode: demo select returns, payload carries demo + prompt.
   await page.locator('input[name="run-mode"][value="injection"]').check();

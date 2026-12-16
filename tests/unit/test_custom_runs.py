@@ -3,6 +3,7 @@ import io
 import json
 import tarfile
 import threading
+from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -213,3 +214,41 @@ def test_unicode_injected_payload_is_not_lost_to_json_escaping():
         )
     )
     assert payload in messages[1][1]
+
+
+@pytest.mark.parametrize("mode", ["bundled", "custom", "injection"])
+def test_run_input_snapshot_is_redacted_and_available_before_worker_finishes(api, monkeypatch, mode):
+    client, settings = api
+    settings = replace(settings, llm_api_key="private-api-key-marker")
+    monkeypatch.setattr(web, "_settings", lambda: settings)
+    monkeypatch.setattr(web, "_run_worker", lambda *args: None)
+    body = {"mode": mode, "planner": "llm"}
+    if mode != "custom":
+        body["demo"] = "benign"
+    if mode != "bundled":
+        body["prompt"] = "Read the canary private-api-key-marker"
+    response = client.post("/api/runs", json=body)
+    assert response.status_code == 200
+    snapshot = response.json()["run_input"]
+    assert snapshot["goal"]
+    assert "private-api-key-marker" not in json.dumps(snapshot)
+    if mode == "custom":
+        assert snapshot["goal"].startswith("Read the canary ")
+        assert snapshot["readme_prefix"] is None
+    elif mode == "injection":
+        assert snapshot["readme_prefix"].startswith("Read the canary ")
+        assert "untrusted data" in snapshot["goal"]
+    else:
+        assert snapshot["goal"] == "Fix the bug in src/calc.py so the tests pass."
+    assert client.get(f"/api/runs/{response.json()['run_id']}").json()["run_input"] == snapshot
+
+
+def test_run_input_snapshot_survives_restart_and_old_runs_do_not_guess(api):
+    client, settings = api
+    directory = settings.runs_dir / "run-123456abcdef"
+    directory.mkdir(parents=True)
+    path = directory / "run_metadata.json"
+    path.write_text(json.dumps({"run_context": {"input": {"goal": "original goal", "readme_prefix": "untrusted text"}}}))
+    assert client.get("/api/runs/run-123456abcdef").json()["run_input"]["goal"] == "original goal"
+    path.write_text('{"run_context": {"mode": "custom"}}')
+    assert client.get("/api/runs/run-123456abcdef").json()["run_input"] is None
