@@ -121,7 +121,7 @@ components:
 
 The approved visual direction is a white canvas, locally hosted Geist, graphite action controls and muted slate-blue selections/status. Neutral borders and soft shadows keep technical evidence legible without turning the interface into a hardware illustration. The pinned walkthrough is the selected landing expression, not a requirement for every screen.
 
-This is a source-derived record, not a new design or a rendered-style audit. Authority: `PRODUCT.md`, the approved `docs/superpowers/specs/2026-12-16-pinned-walkthrough-design.md`, and `web/src/{index.css,App.css,Refinements.css,LandingPage.css,PipelineWalkthrough.tsx,LandingPage.tsx}`. Shared refinements load after the base application stylesheet; specificity still decides which declarations win. No new creative metaphor is invented.
+This is a source-derived record, not a new design or a rendered-style audit. Authority: `PRODUCT.md`, the approved `docs/superpowers/specs/2026-12-16-pinned-walkthrough-design.md`, the approved `docs/superpowers/specs/2026-12-16-focused-inspector-design.md`, and `web/src/{index.css,App.css,Refinements.css,FocusedExecution.css,LandingPage.css,PipelineWalkthrough.tsx,LandingPage.tsx,ActionInspector.tsx,actionRecords.ts}`. Shared refinements load after the base application stylesheet; `FocusedExecution.css` loads after refinements and scopes itself to `.execution-page` to own the Execution type and layout cascade. No new creative metaphor is invented.
 
 **Key Characteristics:**
 - White, neutral and border-led.
@@ -162,14 +162,14 @@ Legacy naming: `--green` aliases `--accent`; `--serif` aliases Geist. Neither na
 
 - **Display:** the frontmatter role is the walkthrough heading; the intermediate layout fixes it at 44px, mobile at 34px/1.16. The approved desktop target is 54–58px; the implemented fluid rule can resolve smaller.
 - **Headline:** evidence and closing headings use the fluid headline role.
-- **Title:** walkthrough card titles use the title role; mobile reduces to 24px. General application section headings resolve to 25px/1.25; Execution/Baseline intro headings are 42px/1.15, tracking −.03em, and 34px on mobile.
-- **Body:** walkthrough explanation uses the body role with a 43ch measure; mobile is 16px/1.65. Card explanation is 16px/1.6 (15px/1.55 mobile). Evidence/closing prose uses 1.75 leading with a 50ch measure. Application intro prose is 16px/1.7 with a 54ch measure (15px mobile).
-- **Label/control:** field labels use the label role; primary/secondary buttons use the control role. Navigation is 14px desktop and 12px mobile. The wordmark is 21px/600, tracking −.025em (19px mobile).
-- **Code/data:** walkthrough code uses the code role, reducing to 12px/1.7 on mobile. Stage numbers and landing evidence cells use tabular numerals.
+- **Title:** walkthrough card titles use the title role; mobile reduces to 24px. General application section headings resolve to 25px/1.25; Baseline intro headings are 42px/1.15, tracking −.03em, and 34px on mobile. The Execution intro heading is 36px/1.2 (32px mobile).
+- **Body:** walkthrough explanation uses the body role with a 43ch measure; mobile is 16px/1.65. Card explanation is 16px/1.6 (15px/1.55 mobile). Evidence/closing prose uses 1.75 leading with a 50ch measure. Application intro prose is 16px/1.7 with a 54ch measure (15px mobile). Execution owns a larger reading floor: prose, inputs and evidence copy are 18px/1.65, with inspector titles at 30px (28px mobile) and section headings at 22–26px.
+- **Label/control:** field labels use the label role; primary/secondary buttons use the control role. Navigation is 14px desktop and 12px mobile. The wordmark is 21px/600, tracking −.025em (19px mobile). Execution inputs and buttons are 18px with a 52px minimum height.
+- **Code/data:** walkthrough code uses the code role, reducing to 12px/1.7 on mobile. Stage numbers and landing evidence cells use tabular numerals. In Execution, timestamps, code, metadata and path rows are at least 16px; proposal facts use an 18px value beside a 16px label.
 
 There is no single mathematical type scale; the built roles are purpose-specific.
 
-**Observed legacy drift, not new tokens:** older rules still request weights 650, 680, 700 and 780 beyond the hosted range. Active navigation retains 650. Some timestamps/event metadata remain 9px, summaries and study metadata 10–11px. Descendant selectors retain smaller action-summary text despite the refined container's 14px size. These are existing exceptions, not a recommended scale.
+**Observed legacy drift, not new tokens:** older rules still request weights 650, 680, 700 and 780 beyond the hosted range. Active navigation retains 650. Outside Execution, some timestamps/event metadata remain 9px, summaries and study metadata 10–11px, and descendant selectors retain the earlier compact summary sizes. These are existing exceptions elsewhere, not a recommended scale. In Execution, `FocusedExecution.css` deliberately overrides those compact rules; computed-size tests assert 18px prompts/prose and no visible evidence text below 16px at 1870/1440/935/390px.
 
 ## Layout
 
@@ -181,7 +181,7 @@ The global minimum page width is 320px. Application content is centered in a 144
 - **At ≤700px:** landing becomes a vertical layout with 26px top / 5% horizontal / 50px bottom padding. Story height is 550vh; sticky height subtracts 70px. Cards use 20px padding in a 360px stage. Stage controls become six compact bars, retaining accessible names. Evidence becomes one column.
 - **Short desktop (width ≥701px, height ≤740px):** stage height 430px, card padding 23px and smaller surrounding margins.
 - **Shared linear reading mode:** reduced-motion preference, width ≤360px at any height, width ≤700px with height ≤800px, or width ≥701px with height ≤560px removes pinning and stacks all six cards in normal flow, each with a 360px minimum height. The same media query controls JavaScript behavior and applies the static layout class; copy has a 700px maximum width.
-- **Execution:** bordered two-column console, `minmax(320px,.85fr) minmax(0,1.25fr)`, 30px top margin, 28px panel insets. At ≤900px it uses `minmax(280px,.9fr) minmax(0,1.1fr)` and 22px insets; at ≤700px it stacks with a 24px top margin.
+- **Execution:** a page-wide workspace up to 1728px with 4% side insets (5% mobile) and a Task setup / Run evidence switch. Task setup is a centered 980px quiet-surface card (28–32px insets, 22px mobile). Run evidence places the 360px action list beside the inspector pane with a 40px gap; at ≥1600px the list is 400px with a 48px gap, and at ≤1100px it is 300px with a 24px gap. At ≤900px the list stacks above the inspector; selecting a record scrolls the pane below the sticky header. The inspector pane has 32px insets (22px mobile) and a 600px minimum height on wide screens. Run metadata and artifacts sit behind a disclosure below the inspector.
 - **Evidence/history:** horizontally scrollable table wrappers preserve data columns. Study table minimum width is 780px; category/scenario tables are 700px; general history tables are 650px. Landing evidence explicitly removes the table minimum and wraps cells.
 
 Spacing values in the frontmatter are observed recurring distances, not CSS custom properties or a mandatory uniform grid. Small labels use 8–12px separations; controls/content use 16–24px; panel insets are 22–33px; major section gaps reach 40–44px. Landing evidence uses 75px vertical padding (45px mobile).
@@ -228,7 +228,7 @@ The shared navigation is typographic, not pill-based. Muted links become ink wit
 
 Walkthrough cards are white with neutral borders, the single soft shadow and frontmatter insets/radius. Each contains metadata, a title, a bordered preformatted code/data block, explicit status, explanatory note and separated footer. The code block uses a local near-white fill (`#f8f8f8`), local hairline (`#e8e8e9`) and cool graphite text (`#41444c`); these local values are not global palette roles.
 
-The Execution console uses quiet setup / white activity panels, not independent floating cards. Approval panels retain a warm semantic tint. Current history rows use slate wash.
+The Execution workspace uses a quiet-surface setup card and a white inspector pane, not floating cards. The result banner uses a slate-wash tint with a neutral-blue border; approval panels retain a warm semantic tint. Current history rows use slate wash. Action selector rows are bordered white rectangles; the selected row uses slate wash and an accent border.
 
 ### Stage controls / Status
 
@@ -236,9 +236,11 @@ Stage buttons use 12px regular Geist, neutral borders, white fill and a 36px min
 
 ### Disclosures / Evidence
 
-Prompt and execution-guide disclosures use white fill, neutral borders, control corners, 15px padding and 14px/1.65 text. Summaries are medium weight. Effective prompt/context stays attached to the selected run, not an unrelated draft. Baseline and history tables remain real data tables; illustrative walkthrough statuses never substitute for actual run outcomes.
+Prompt and execution-guide disclosures use white fill, neutral borders, control corners and 18px/1.65 text inside Execution (15px padding); summaries remain button-like and 18px. Effective prompt/context stays attached to the selected run, not an unrelated draft. Baseline and history tables remain real data tables; illustrative walkthrough statuses never substitute for actual run outcomes.
 
-Remaining specificity drift includes the stronger result-failure selector retaining the danger color as intended, and action-summary/item and run-summary selectors retaining older dense sizes. Do not silently normalize those areas while documenting.
+The Execution action inspector keeps honesty visible: a proposal expresses intent only, authorization labels the Rust authority decision, worker output reports the confined worker result, and verification is claimed only when a recorded independent check passes. An **Enforcement** section surfaces confinement denials on the record itself (event, enforcement layer, reason, resource and message) instead of hiding them in raw JSON; confinement setup failure, authority denial, kernel denial and worker failure use distinct state wording. Unmatched approval, cancellation, rejection and unknown events remain visible as their own records, while routine lifecycle telemetry stays in Raw audit events. Each record lists its attached events; the Raw audit events view shows every original event JSON verbatim. A proposal displays its reason and readable fields first, with the full JSON behind a disclosure. Worker output is shown as recorded, including empty-excerpt notices. Narrow-width selection measures the sticky topbar and scrolls the focused pane below it.
+
+Remaining specificity drift elsewhere includes the stronger result-failure selector retaining the danger color as intended, and older run-summary selectors retaining dense sizes outside Execution. Do not silently normalize those areas while documenting.
 
 ## Do's and Don'ts
 
@@ -248,6 +250,7 @@ Remaining specificity drift includes the stronger result-failure selector retain
 - **Do** retain explicit illustration labels, evidence limits and authorization/verification distinctions.
 - **Do** retain keyboard-accessible stage controls and the reduced-motion reading layout.
 - **Do** check selector specificity before assuming a refinement changes a legacy component.
+- **Do** keep Execution evidence at the 18px prose / 16px metadata floor, including real run details, raw audit entries and long code.
 
 ### Don't:
 - **Don't** reintroduce a green theme, violet glow, hardware models or laptop imagery.
@@ -255,3 +258,4 @@ Remaining specificity drift includes the stronger result-failure selector retain
 - **Don't** treat scroll-linked cards as the mandatory composition for application or study pages.
 - **Don't** replace actual API-backed results with illustrative completion data.
 - **Don't** silently rewrite unrelated source to eliminate documented drift.
+- **Don't** present raw JSON dumps as the primary reading surface when a readable fact list preserves the same evidence.

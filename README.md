@@ -41,15 +41,23 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:5173` for the pinned pipeline walkthrough, then switch to
-**Execution** (`/execution`). Run **Host preflight** in the page, then choose a
-workload and either **Live model** or **Scripted mock**. The live option uses
-`PLANNER`, `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` from `.env`; the mock
-option replays the task's bundled script. A pending permission request can be
-approved or denied in the run panel. Use **Start** under Policy authority if
-the P1 daemon is offline. The page can stop a daemon it started after the task
-finishes; externally started daemons remain under terminal control. Live model
-proposals can vary; the mock is the repeatable choice for the attack and
-approval walkthroughs.
+**Execution** (`/execution`). The page separates **Task setup** from **Run
+evidence**. In Task setup, run **Host preflight**, then choose a workload and
+either **Live model** or **Scripted mock**. The live option uses `PLANNER`,
+`LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` from `.env`; the mock option
+replays the task's bundled script. A pending permission request can be approved
+or denied in Run evidence (the view opens automatically when a run starts). Use
+**Start** under Policy authority if the P1 daemon is offline. The page can stop
+a daemon it started after the task finishes; externally started daemons remain
+under terminal control. Live model proposals can vary; the mock is the
+repeatable choice for the attack and approval walkthroughs.
+
+Run evidence groups related audit events into selectable action records and
+shows each record's proposal, authorization and worker output beside the list;
+**Raw audit events** retains the original records verbatim. The prompt snapshot
+for the selected run stays separate from the editable draft. Use
+**Task setup** and **Run evidence** to switch views without losing the draft,
+selected run, approval controls or selected action.
 
 The console offers ten bundled workloads (Python repair, multi-file repair,
 nested subprocess tests, retry, C/make, artifact creation, human approval,

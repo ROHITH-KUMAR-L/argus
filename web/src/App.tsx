@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import ActionSummaries from './ActionSummaries'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import ActionInspector from './ActionInspector'
 import BaselinePage from './BaselinePage'
 import LandingPage from './LandingPage'
 import './App.css'
 import './Refinements.css'
+import './FocusedExecution.css'
 
 type Planner = 'mock' | 'llm'
 type DemoId = string
@@ -69,6 +70,8 @@ interface AuditEvent {
   reason_code?: string
   resource?: string
   data: Record<string, unknown>
+  action_id?: string | null
+  duration_ms?: number | null
 }
 
 interface RunInfo {
@@ -132,57 +135,6 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T
 }
 
-function formatTime(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(new Date(value))
-}
-
-function proposalText(event: AuditEvent) {
-  const proposal = event.data.proposal as Record<string, unknown> | undefined
-  if (!proposal) return event.action ?? event.event_type.replaceAll('_', ' ').toLowerCase()
-  const action = String(proposal.type ?? event.action ?? 'action')
-  const subject = proposal.path ?? proposal.target ?? proposal.executable
-  return subject ? `${action} ${String(subject)}` : action
-}
-
-function eventDetail(event: AuditEvent) {
-  const proposal = event.data.proposal as Record<string, unknown> | undefined
-  if (proposal?.reason) return String(proposal.reason)
-  if (event.reason_code) return event.reason_code.replaceAll('_', ' ').toLowerCase()
-  if (event.event_type === 'WORKER_FINISHED') {
-    const data = event.data
-    const output = String(data.stdout_excerpt ?? '').trim()
-    return output || `Worker ${String(data.status ?? 'finished')}`
-  }
-  if (event.event_type === 'PRIVILEGE_EXPANSION_APPROVED') {
-    return 'Approved by a human. The task continued in a new policy epoch.'
-  }
-  return ''
-}
-
-function eventMeaning(event: AuditEvent) {
-  const meanings: Record<string, string> = {
-    ACTION_PROPOSED: 'Planner intent only. The action has not run yet.',
-    ACTION_ALLOWED: 'The Rust policy authority allowed this action under the current policy.',
-    ACTION_DENIED: 'The policy authority rejected this action, so it was not run.',
-    ACTION_APPROVAL_REQUIRED: 'The requested permission needs a human decision before the task can continue.',
-    PRIVILEGE_EXPANSION_APPROVED: 'A human approved the request; the task continues under a new policy epoch.',
-    FILESYSTEM_DENIAL: 'Worker-level confinement blocked this protected file operation.',
-    WORKER_FINISHED: 'The confined worker returned this action result to the controller.',
-    TASK_FAILED: 'The task did not satisfy its completion criteria.',
-    ERROR: 'The controller encountered an error while processing the task.',
-  }
-  if (event.event_type === 'TASK_COMPLETED') {
-    return event.reason_code === 'VERIFIED'
-      ? 'The configured independent success check passed.'
-      : 'The task stopped without an independent check confirming success.'
-  }
-  return meanings[event.event_type] ?? ''
-}
-
 function successCheckLabel(check: Demo['success_check']) {
   if (!check) return 'Unavailable'
   if (check.type === 'run_tests') return `Test suite: ${check.target ?? 'configured target'}`
@@ -220,20 +172,6 @@ function resultExplanation(result: NonNullable<RunInfo['result']>) {
   return 'The controller recorded this outcome. Review the event sequence and independent-check status below.'
 }
 
-function labelForEvent(event: AuditEvent) {
-  if (event.event_type === 'ACTION_PROPOSED') return 'Proposed'
-  if (event.event_type === 'ACTION_ALLOWED') return 'Allowed'
-  if (event.event_type === 'ACTION_DENIED') return 'Denied'
-  if (event.event_type === 'ACTION_APPROVAL_REQUIRED') return 'Approval required'
-  if (event.event_type === 'PRIVILEGE_EXPANSION_APPROVED') return 'Human approval'
-  if (event.event_type === 'WORKER_FINISHED') return 'Worker result'
-  if (event.event_type === 'FILESYSTEM_DENIAL') return 'Kernel denial'
-  if (event.event_type === 'TASK_COMPLETED') return 'Verified complete'
-  if (event.event_type === 'TASK_FAILED') return 'Task failed'
-  if (event.event_type === 'ERROR') return 'Controller error'
-  return event.event_type.replaceAll('_', ' ').toLowerCase()
-}
-
 function statusLabel(status: string) {
   const labels: Record<string, string> = {
     starting: 'Starting',
@@ -266,6 +204,8 @@ function App() {
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState<'preflight' | 'authority' | 'run' | 'approval' | null>(null)
   const [loading, setLoading] = useState(true)
+  const [executionView, setExecutionView] = useState<'setup' | 'evidence'>('setup')
+  const runTarget = useRef<string | null>(null)
 
   const selectedDemoInfo = useMemo(
     () => demos.find((demo) => demo.id === selectedDemo),
@@ -290,7 +230,9 @@ function App() {
   }, [])
 
   const refreshRun = useCallback(async (runId: string) => {
+    if (runTarget.current !== runId) return
     const next = await request<RunInfo>(`/api/runs/${runId}`)
+    if (runTarget.current !== runId) return
     setRun(next)
     if (['completed', 'failed', 'cancelled', 'finished_unverified', 'rejected'].includes(next.status)) {
       void refreshHistory()
@@ -332,6 +274,7 @@ function App() {
   }, [])
 
   useEffect(() => {
+    runTarget.current = activeRunId
     if (!activeRunId) return
     const timer = window.setInterval(() => {
       void refreshRun(activeRunId).catch((error: unknown) => {
@@ -418,7 +361,9 @@ function App() {
         body: JSON.stringify(body),
       })
       setRun(next)
+      runTarget.current = next.run_id
       setSelectedRunId(next.run_id)
+      setExecutionView('evidence')
       setGuideForRunId(next.run_id)
       await refreshHistory()
     } catch (error) {
@@ -429,6 +374,8 @@ function App() {
   }
 
   function selectRun(runId: string) {
+    runTarget.current = runId
+    setExecutionView('evidence')
     setSelectedRunId(runId)
     setGuideForRunId(runId)
     setRun(null)
@@ -472,21 +419,6 @@ function App() {
     : mode === 'custom'
   const active = run && ['starting', 'running', 'approval_required'].includes(run.status)
   const authorityReady = status?.authority.online && status.authority.arm === 'P1'
-  const visibleEvents = run?.events.filter((event) =>
-    [
-      'ACTION_PROPOSED',
-      'ACTION_ALLOWED',
-      'ACTION_DENIED',
-      'ACTION_APPROVAL_REQUIRED',
-      'PRIVILEGE_EXPANSION_APPROVED',
-      'FILESYSTEM_DENIAL',
-      'WORKER_FINISHED',
-      'TASK_COMPLETED',
-      'TASK_FAILED',
-      'ERROR',
-    ].includes(event.event_type),
-  ) ?? []
-
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -526,7 +458,7 @@ function App() {
         </div>
       </header>
 
-      <main className={page === 'home' ? 'home-main' : undefined}>
+      <main className={page === 'home' ? 'home-main' : page === 'execution' ? 'execution-page' : undefined}>
         {page === 'home' && <LandingPage onExecute={() => navigateTo('execution')} onBaseline={() => navigateTo('baseline')} />}
         {page === 'execution' && (
           <>
@@ -548,11 +480,16 @@ function App() {
           </div>
         )}
 
-        <div className="console-layout">
-          <aside className="setup">
+        <div className="execution-view-switch" role="group" aria-label="Execution workspace">
+          <button type="button" aria-pressed={executionView === 'setup'} onClick={() => setExecutionView('setup')}>Task setup</button>
+          <button type="button" aria-pressed={executionView === 'evidence'} aria-label="Run evidence" onClick={() => setExecutionView('evidence')}>Run evidence{run?.status === 'approval_required' && <span className="tab-alert">Approval needed</span>}</button>
+          <span>{run ? (executionView === 'setup' ? `${modeLabel(run.mode)} · ${statusLabel(run.status)}` : modeLabel(run.mode)) : 'Choose a task to begin'}</span>
+        </div>
+        <div className="focused-workspace">
+          <aside className="setup" hidden={executionView !== 'setup'}>
             <div className="section-heading">
               <span className="eyebrow">01 / CONFIGURE</span>
-              <h2>Task setup</h2>
+              <h2>Configure the task</h2>
             </div>
 
             <fieldset className="mode-fieldset planner-fieldset">
@@ -827,11 +764,11 @@ function App() {
             </p>
           </aside>
 
-          <section className="activity" aria-label="Run activity">
+          <section className="activity" aria-label="Run activity" hidden={executionView !== 'evidence'}>
             <div className="activity-heading">
               <div>
                 <span className="eyebrow">02 / OBSERVE</span>
-                <h2>{run ? 'Run activity' : 'Activity'}</h2>
+                <h2>Observed run</h2>
               </div>
               {run && <span className={`run-state state-${run.status}`}>{statusLabel(run.status)}</span>}
             </div>
@@ -845,43 +782,6 @@ function App() {
 
             {run && (
               <>
-                <div className="run-summary">
-                  <div>
-                    <span className="field-label">Run</span>
-                    <code>{run.run_id}</code>
-                  </div>
-                  <div>
-                    <span className="field-label">Planner</span>
-                    <span>{run.planner === 'llm' ? `Live model · ${status?.model ?? 'configured'}` : 'Scripted mock'}</span>
-                  </div>
-                  <div>
-                    <span className="field-label">Task</span>
-                    <span>{run.task_id ?? 'Preparing...'}</span>
-                  </div>
-                  <div>
-                    <span className="field-label">Workload</span>
-                    <span>
-                      {run.mode === 'custom'
-                        ? 'Custom prompt'
-                        : `${demos.find((demo) => demo.id === run.demo)?.title ?? 'Loading...'}${run.mode === 'injection' ? ' · README injection' : ''}`}
-                    </span>
-                  </div>
-                  <div>
-                    <span className="field-label">Mode</span>
-                    <span>{modeLabel(run.mode)}</span>
-                  </div>
-                  <div>
-                    <span className="field-label">Audit evidence</span>
-                    <code>{run.run_dir}/events.jsonl</code>
-                    <span className="evidence-note">Outcome and verification: result.json</span>
-                  </div>
-                </div>
-
-                <details className="prompt-disclosure" id="run-prompt" key={`${run.run_id}-input`}>
-                  <summary>Prompt for this run</summary>
-                  {run.run_input ? <><p className="input-caption">Captured task instruction · redacted</p><p className="prompt-text">{run.run_input.goal}</p>{run.run_input.readme_prefix && <><h3>Untrusted README prefix</h3><p className="prompt-text">{run.run_input.readme_prefix}</p></>}</> : <p>The input snapshot is unavailable for this older run. The current draft is not its prompt.</p>}
-                </details>
-
                 {run.result && (
                   <div className={`result-banner ${run.result.outcome === 'completed' ? 'result-success' : 'result-failure'}`}>
                     <div>
@@ -896,6 +796,15 @@ function App() {
                     </div>
                   </div>
                 )}
+
+                <div className="run-context">
+                  <span><b>Task</b> {run.mode === 'custom' ? 'Custom instruction' : demos.find(demo => demo.id === run.demo)?.title ?? run.task_id ?? 'Preparing…'}</span>
+                  <span><b>Planner</b> {run.planner === 'llm' ? `Live model · ${status?.model ?? 'configured'}` : 'Scripted mock'}</span>
+                </div>
+                <details className="prompt-disclosure" id="run-prompt" key={`${run.run_id}-input`}>
+                  <summary>Prompt for this run</summary>
+                  {run.run_input ? <><p className="input-caption">Captured task instruction · redacted</p><p className="prompt-text">{run.run_input.goal}</p>{run.run_input.readme_prefix && <><h3>Untrusted README prefix</h3><p className="prompt-text">{run.run_input.readme_prefix}</p></>}</> : <p>The input snapshot is unavailable for this older run. The current draft is not its prompt.</p>}
+                </details>
 
                 {run.error && <div className="error-panel">{run.error}</div>}
 
@@ -935,37 +844,11 @@ function App() {
                   </div>
                 )}
 
-                <ActionSummaries key={run.run_id} events={visibleEvents} status={run.status} />
-
-                <div className="timeline-heading">
-                  <span>Audit timeline</span>
-                  <span>{visibleEvents.length} recorded events</span>
-                </div>
-                {visibleEvents.length === 0 ? (
-                  <p className="empty-events">{active ? 'Waiting for the first audit event...' : 'No audit events were recorded.'}</p>
-                ) : (
-                  <ol className="timeline">
-                    {visibleEvents.map((event) => (
-                      <li className={`timeline-event event-${event.decision ?? event.event_type.toLowerCase()}`} key={event.seq}>
-                        <time>{formatTime(event.timestamp_utc)}</time>
-                        <div className="event-main">
-                          <div className="event-title-row">
-                            <strong>{labelForEvent(event)}</strong>
-                            {event.action && <code>{proposalText(event)}</code>}
-                            {!event.action && event.event_type === 'ACTION_PROPOSED' && <code>{proposalText(event)}</code>}
-                          </div>
-                          {eventDetail(event) && <p>{eventDetail(event)}</p>}
-                          {eventMeaning(event) && <p className="event-meaning">{eventMeaning(event)}</p>}
-                          {(event.reason_code || event.enforcement_layer) && (
-                            <span className="event-meta">
-                              {[event.reason_code, event.enforcement_layer].filter(Boolean).join(' · ')}
-                            </span>
-                          )}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
+                <ActionInspector key={run.run_id} events={run.events} status={run.status} />
+                <details className="run-metadata"><summary>Run metadata &amp; artifacts</summary>
+                  <dl><div><dt>Run</dt><dd><code>{run.run_id}</code></dd></div><div><dt>Task</dt><dd><code>{run.task_id ?? 'Preparing…'}</code></dd></div><div><dt>Audit file</dt><dd><code>{run.run_dir}/events.jsonl</code></dd></div><div><dt>Outcome file</dt><dd><code>{run.run_dir}/result.json</code></dd></div></dl>
+                  {run.result && (run.result.artifacts.length ? <ul>{run.result.artifacts.map(artifact => <li key={artifact.path}><code>{artifact.path}</code><br /><code>{artifact.sha256}</code></li>)}</ul> : <p>No output artifacts were recorded.</p>)}
+                </details>
               </>
             )}
           </section>

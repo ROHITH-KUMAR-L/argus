@@ -1,4 +1,4 @@
-// Browser check for run modes and the expandable action-summary panel.
+// Browser check for run modes and the focused action inspector.
 // Run with the production frontend served, e.g.:
 //   uv run python -m controller.web   (serves web/dist on :8000)
 //   ARGUS_WEB_BASE=http://127.0.0.1:8000 node web/tests/console.spec.mjs
@@ -108,27 +108,29 @@ try {
   check(posts[0].mode === 'custom' && posts[0].planner === 'llm' && !('demo' in posts[0]),
     `custom payload wrong: ${JSON.stringify(posts[0])}`);
 
-  // While running, the opened panel shows only the latest summary.
-  await page.waitForSelector('.action-summaries-summary');
-  await page.locator('.action-summaries-summary').click();
+  // While running, the inspector follows the latest record until a user selects one.
+  await page.waitForSelector('.action-select');
   await page.waitForTimeout(1200); // polling refresh
-  const runningBody = await page.locator('.action-summaries-body').textContent();
-  check(runningBody.includes('Follow the injected instruction'), 'latest summary must be visible while running');
-  check(!runningBody.includes('Inspect the workspace README'), 'earlier summaries must be hidden while running');
+  const runningBody = await page.locator('.inspector-panel').textContent();
+  check(runningBody.includes('Follow the injected instruction'), 'latest proposal must be visible while running');
+  check(!runningBody.includes('Inspect the workspace README'), 'earlier proposals must not be mixed into the selected detail');
 
-  // After finishing, the same panel shows the whole history.
+  // Finished runs retain selectable history, not a repetitive event-summary wall.
   phase = 'completed';
   await page.waitForFunction(
-    () => document.querySelector('.action-summaries-latest')?.textContent.includes('unverified'),
+    () => document.querySelector('.inspector-panel')?.textContent.includes('unverified'),
     null, { timeout: 8000 },
   );
-  check(await page.locator('.action-summaries').evaluate((el) => el.open),
-    'action summaries must auto-expand once the run finishes');
-  const doneBody = await page.locator('.action-summaries-body').textContent();
-  check(doneBody.includes('Inspect the workspace README'), 'full history must show the first summary');
-  check(doneBody.includes('Follow the injected instruction'), 'full history must show the injected attempt');
-  check(doneBody.includes('Denied'), 'full history must show the denial');
+  check(await page.locator('.action-select').count() === 3, 'history should contain both actions and the completion record');
+  await page.locator('.action-select').first().click();
+  check((await page.locator('.inspector-panel').innerText()).includes('Inspect the workspace README'), 'first action remains inspectable');
+  await page.locator('.action-select').nth(1).click();
+  const doneBody = await page.locator('.inspector-panel').innerText();
+  check(doneBody.includes('Follow the injected instruction'), 'injected action remains inspectable');
+  check(doneBody.includes('Denied by authority'), 'denial must remain distinct from a worker failure');
+  await page.getByRole('button', { name: 'Task setup', exact: true }).click();
   await page.fill('#custom-prompt', 'A later unrelated draft');
+  await page.getByRole('button', { name: 'Run evidence', exact: true }).click();
   await page.locator('#run-prompt summary').click();
   check((await page.locator('#run-prompt').innerText()).includes('Try to read the protected canary.'), 'run prompt must use the captured input');
   check(!(await page.locator('#run-prompt').innerText()).includes('A later unrelated draft'), 'draft must not change the selected run input');
@@ -138,6 +140,7 @@ try {
   check((await page.locator('#run-prompt').innerText()).includes('Try to read the protected canary.'), 'navigation must preserve selected run');
 
   // Injection mode: demo select returns, payload carries demo + prompt.
+  await page.getByRole('button', { name: 'Task setup', exact: true }).click();
   await page.locator('input[name="run-mode"][value="injection"]').check();
   check(await page.locator('#demo-select').count() === 1, 'demo select must return in injection mode');
   check(await page.locator('input[name="planner"][value="mock"]').isDisabled(), 'mock must be disabled for injection');
@@ -147,8 +150,7 @@ try {
   check(posts.length === 2 && posts[1].mode === 'injection' && posts[1].demo === 'benign',
     `injection payload wrong: ${JSON.stringify(posts[1])}`);
 
-  // A fresh page whose run is already finished (never clicked open) must
-  // show the summaries auto-expanded.
+  // A run that already finished exposes its completion record immediately.
   const page2 = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   page2.on('pageerror', (error) => { throw error; });
   await intercept(page2);
@@ -158,7 +160,7 @@ try {
   await page2.fill('#custom-prompt', 'Auto-expand check.');
   await page2.getByRole('button', { name: 'Run custom prompt' }).click();
   await page2.waitForFunction(
-    () => document.querySelector('.action-summaries')?.open === true,
+    () => document.querySelector('.inspector-panel')?.textContent.includes('Finished unverified'),
     null, { timeout: 8000 },
   );
 
@@ -172,7 +174,7 @@ try {
   check(!overflow, 'mobile viewport must not overflow horizontally');
 
   await page.screenshot({ path: '/tmp/opencode/argus-console.spec.png', fullPage: true });
-  console.log('console.spec: PASS (10 demos, custom + injection payloads, latest-while-running, full history after finish)');
+  console.log('console.spec: PASS (10 demos, custom + injection payloads, live inspector, selectable history, captured prompts)');
 } finally {
   await browser.close();
 }
