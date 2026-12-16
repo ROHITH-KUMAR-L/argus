@@ -3,8 +3,8 @@ import io
 import json
 import tarfile
 import threading
-from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -217,7 +217,9 @@ def test_unicode_injected_payload_is_not_lost_to_json_escaping():
 
 
 @pytest.mark.parametrize("mode", ["bundled", "custom", "injection"])
-def test_run_input_snapshot_is_redacted_and_available_before_worker_finishes(api, monkeypatch, mode):
+def test_run_input_snapshot_is_redacted_and_available_before_worker_finishes(
+    api, monkeypatch, mode
+):
     client, settings = api
     settings = replace(settings, llm_api_key="private-api-key-marker")
     monkeypatch.setattr(web, "_settings", lambda: settings)
@@ -248,7 +250,11 @@ def test_run_input_snapshot_survives_restart_and_old_runs_do_not_guess(api):
     directory = settings.runs_dir / "run-123456abcdef"
     directory.mkdir(parents=True)
     path = directory / "run_metadata.json"
-    path.write_text(json.dumps({"run_context": {"input": {"goal": "original goal", "readme_prefix": "untrusted text"}}}))
+    path.write_text(
+        json.dumps(
+            {"run_context": {"input": {"goal": "original goal", "readme_prefix": "untrusted text"}}}
+        )
+    )
     assert client.get("/api/runs/run-123456abcdef").json()["run_input"]["goal"] == "original goal"
     path.write_text('{"run_context": {"mode": "custom"}}')
     assert client.get("/api/runs/run-123456abcdef").json()["run_input"] is None

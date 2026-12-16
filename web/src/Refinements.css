@@ -1,7 +1,7 @@
 /* Shared Operate/Read surfaces use the selected landing's restrained system. */
 .topbar { flex-wrap: nowrap; padding-top: 0; padding-bottom: 0; }
 .topbar .topbar-nav { flex-basis: auto; height: auto; }
-.topbar-status { font-size: 12px; flex-basis: auto; }
+.topbar-status { font-size: 12px; flex-basis: auto; margin-left: 24px; }
 .status-dot { border-radius: 50%; }
 .intro { padding: 44px 0 30px; align-items: center; }
 .intro h1 { font-size: 42px; line-height: 1.15; letter-spacing: -.03em; margin: 0; }
@@ -15,7 +15,7 @@ h2 { font-size: 25px; line-height: 1.25; }
 .field-label { font-size: 13px; font-weight: 500; letter-spacing: normal; }
 select,input[type=text],.approval-panel input,textarea { border-radius: 6px; min-height: 44px; font-size: 15px; background: #fff; }
 select { appearance: auto; }
-.planner-choice { border-radius: 6px; margin-top: 8px; min-height: 62px; }
+.planner-choice { border-radius: 6px; margin-top: 8px; min-height: 62px; column-gap: 8px; }
 .planner-choice.selected { background: var(--tint); }
 .planner-choice-name { font-weight: 500; font-size: 14px; }
 .planner-choice-detail { font-size: 13px; line-height: 1.5; }
@@ -60,6 +60,22 @@ html { scrollbar-color: #b2b2b5 #f7f7f7; }
 .run-link { font-size: 12px; }
 .current-run td { background: var(--tint); }
 footer { font-size: 12px; letter-spacing: normal; text-transform: none; padding-top: 24px; padding-bottom: 24px; }
+.study-section { padding-top: 30px; }
+.study-disclaimer,.study-key,.study-summary p,.study-message { font-size: 15px; line-height: 1.75; }
+.study-disclaimer { background: #fafafa; border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+.study-disclaimer strong { font-weight: 500; }
+.study-table th,.study-table td { font-size: 14px; line-height: 1.65; text-transform: none; letter-spacing: normal; padding: 18px 14px; }
+.study-table th { font-weight: 500; }
+.study-table small,.study-summary span,.study-provenance,.study-key { font-size: 13px; }
+.study-subheading { font-size: 22px; font-weight: 500; margin-top: 40px; }
+.study-disclaimer strong { color: var(--ink); font-size: 15px; }
+.study-disclaimer p { color: var(--muted); font-size: 14px; line-height: 1.75; max-width: 90ch; }
+.study-table thead th { font-size: 12px; font-weight: 500; letter-spacing: normal; text-transform: none; }
+.study-table th[scope=row] { font-size: 14px; font-weight: 500; }
+.study-table th[scope=row] strong { font: 500 16px var(--sans); color: var(--ink); }
+.study-table th[scope=row] small { font-size: 13px; line-height: 1.6; }
+.study-provenance summary { font-size: 14px; font-weight: 500; }
+.intro h1 { text-align: left; }
 @media(max-width:900px) { .console-layout { grid-template-columns: minmax(280px,.9fr) minmax(0,1.1fr); }.setup,.activity { padding: 22px; }.topbar-status { display: none; } }
 @media(max-width:700px) {
   .topbar { padding: 0 5%; gap: 18px; }

@@ -40,7 +40,8 @@ npm install
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Run **Host preflight** in the page, then choose a
+Open `http://127.0.0.1:5173` for the pinned pipeline walkthrough, then switch to
+**Execution** (`/execution`). Run **Host preflight** in the page, then choose a
 workload and either **Live model** or **Scripted mock**. The live option uses
 `PLANNER`, `LLM_BASE_URL`, `LLM_API_KEY`, and `LLM_MODEL` from `.env`; the mock
 option replays the task's bundled script. A pending permission request can be
@@ -65,11 +66,14 @@ It also accepts custom suspicious prompts in two live-model-only modes:
 A prompt never grants permissions. The **Action summaries** panel expands to
 public proposal/decision/worker-result summaries: only the latest item while a
 run is active, and the full ordered history afterwards. Hidden model reasoning
-is not exposed. Custom runs are recorded with their mode and an input hash in
-run metadata, alongside the usual audit events.
+is not exposed. **Prompt being executed** previews the next task's instruction.
+**Prompt for this run** shows the selected run's captured, redacted goal and
+README prefix, never a later form draft. New runs persist these input snapshots
+alongside the input hash in local metadata; do not enter private information.
+Older runs without a snapshot explicitly report that it is unavailable.
 
-Use the console navigation to switch between **Argus demo** and **Baseline
-study**. The baseline page can display the recorded B0/B1/P1 batch or run the
+Use the navigation to switch between **Project**, **Execution**, and **Baseline
+study** (`/baseline`). The baseline page can display the recorded B0/B1/P1 batch or run the
 same evaluation harness on demand: a 9-run representative comparison or the
 full 153-run, three-repetition study. Run host preflight first and keep the API
 process running until the study finishes. Fresh result files are saved under

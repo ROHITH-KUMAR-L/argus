@@ -35,6 +35,18 @@ Tracks which phase of `docs/implementation_plan.md` the build is in, what is don
 
 ## Completed work
 
+### Pinned walkthrough website (2026-12-16)
+
+- Implemented the selected six-stage card walkthrough directly on `main`, with
+  self-hosted Geist, white/graphite/slate styling, and Project / Execution /
+  Baseline navigation.
+- Kept protected execution, approval, audit, action summaries and study controls.
+  Added draft task-prompt and captured per-run prompt disclosures.
+- Verified real custom and README-injection browser runs; both remain honestly
+  labelled unverified/failed rather than synthetic success.
+- Validation, review corrections and remaining environment/style limitations:
+  `docs/project-ui-validation-2026-12-16.md`.
+
 ### Phase 0: Repository, threat model, toolchains, protocol contract (2026-11-03)
 - Repository layout: `crates/` (8 crates), `controller/`, `evaluation/`, `tests/`, `.github/workflows/ci.yml`
 - `pyproject.toml` + `uv.lock` (Python 3.12 pinned; LangChain, LangGraph, langchain-openai, Pydantic, docker SDK); `Cargo.toml` workspace + `Cargo.lock`

@@ -9,24 +9,25 @@ const steps = [
   { name: 'Independent verification', title: <>An agent says “done”.<br />The evidence decides.</>, body: 'Prepared tasks run independent completion checks. Custom tasks without an oracle finish unverified. Security denials and task utility stay separate.', card: 'A result you can inspect.', type: 'Outcome evidence', code: 'Proposal → decision → worker\nIndependent task check\nValidated output artifacts', label: 'No self-reported success', note: 'A denied attack can coexist with a completed legitimate task. Neither observation proves general security.', foot: 'Audit events + independent check + artifact hashes' },
 ]
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
+const linearQuery = '(prefers-reduced-motion: reduce), (max-width: 360px), (max-width: 700px) and (max-height: 800px), (min-width: 701px) and (max-height: 560px)'
 
 export default function PipelineWalkthrough({ onExecute }: { onExecute: () => void }) {
   const story = useRef<HTMLElement>(null)
   const pin = useRef<HTMLDivElement>(null)
   const cards = useRef<Array<HTMLElement | null>>([])
   const [chapter, setChapter] = useState(0)
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [linear, setLinear] = useState(() => matchMedia(linearQuery).matches)
 
   useEffect(() => {
-    const query = matchMedia('(prefers-reduced-motion: reduce)')
-    const change = () => setReduced(query.matches)
+    const query = matchMedia(linearQuery)
+    const change = () => setLinear(query.matches)
     query.addEventListener('change', change)
     return () => query.removeEventListener('change', change)
   }, [])
 
   useEffect(() => {
     if (!story.current || !pin.current) return
-    if (reduced) {
+    if (linear) {
       cards.current.forEach(card => { if (card) { card.style.transform = ''; card.style.opacity = ''; card.style.zIndex = '' } })
       return
     }
@@ -51,7 +52,8 @@ export default function PipelineWalkthrough({ onExecute }: { onExecute: () => vo
     }
     function measure() {
       if (!story.current || !pin.current) return
-      target = clamp(-story.current.getBoundingClientRect().top / Math.max(1, story.current.offsetHeight - pin.current.offsetHeight))
+      const inset = parseFloat(getComputedStyle(pin.current).top) || 0
+      target = clamp((inset - story.current.getBoundingClientRect().top) / Math.max(1, story.current.offsetHeight - pin.current.offsetHeight))
       if (!frame && visible) frame = requestAnimationFrame(draw)
     }
     const observer = new IntersectionObserver(entries => {
@@ -69,20 +71,25 @@ export default function PipelineWalkthrough({ onExecute }: { onExecute: () => vo
       removeEventListener('scroll', measure)
       removeEventListener('resize', measure)
     }
-  }, [reduced])
+  }, [linear])
 
   function goTo(index: number) {
-    if (reduced) { cards.current[index]?.scrollIntoView({ block: 'center' }); return }
+    if (linear) {
+      setChapter(index)
+      cards.current[index]?.scrollIntoView({ block: 'center', behavior: 'instant' })
+      return
+    }
     if (!story.current || !pin.current) return
-    window.scrollTo({ top: story.current.offsetTop + (story.current.offsetHeight - pin.current.offsetHeight) * index / 5, behavior: 'smooth' })
+    const inset = parseFloat(getComputedStyle(pin.current).top) || 0
+    window.scrollTo({ top: story.current.offsetTop - inset + (story.current.offsetHeight - pin.current.offsetHeight) * index / 5, behavior: 'smooth' })
   }
   return (
-    <section className={`pipeline-story${reduced ? ' reduced' : ''}`} ref={story} aria-label="Argus pipeline walkthrough" data-active-step={chapter}>
+    <section className={`pipeline-story${linear ? ' reduced' : ''}`} ref={story} aria-label="Argus pipeline walkthrough" data-active-step={chapter}>
       <div className="pipeline-pin" ref={pin}>
         <div className="pipeline-layout">
           <div className="pipeline-copy">
-            <h1>{reduced ? steps[0].title : steps[chapter].title}</h1>
-            <p className="pipeline-description">{reduced ? steps[0].body : steps[chapter].body}</p>
+            <h1>{linear ? steps[0].title : steps[chapter].title}</h1>
+            <p className="pipeline-description">{linear ? steps[0].body : steps[chapter].body}</p>
             <div className="pipeline-actions">
               <button className="primary-button" onClick={onExecute}>Try an instruction <span aria-hidden="true">→</span></button>
               <button className="text-button" onClick={() => goTo(1)}>Explore the pipeline <span aria-hidden="true">→</span></button>
@@ -94,7 +101,7 @@ export default function PipelineWalkthrough({ onExecute }: { onExecute: () => vo
           </div>
           <div className="pipeline-stage">
             {steps.map((step, i) => (
-              <article className="pipeline-card" ref={node => { cards.current[i] = node }} key={step.name} aria-hidden={!reduced && chapter !== i}>
+              <article className="pipeline-card" ref={node => { cards.current[i] = node }} key={step.name} aria-hidden={!linear && chapter !== i}>
                 <div className="pipeline-card-top"><span>{step.type}</span><span>{String(i + 1).padStart(2, '0')}</span></div>
                 <h2>{step.card}</h2>
                 <pre>{step.code}</pre>

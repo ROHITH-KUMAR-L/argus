@@ -23,3 +23,7 @@ runs/
 evaluation/results/*/perf-work/
 *.sqlite
 config/worker-image.lock
+
+# Local design captures and execution ledgers (design tokens stay tracked)
+.impeccable/review/
+.superpowers/

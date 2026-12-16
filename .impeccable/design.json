@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T17:25:41Z",
+  "title": "Design System: Argus",
+  "extensions": {
+    "colorMeta": {
+      "paper": { "role": "neutral", "displayName": "White canvas", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(85% 0 0)", "oklch(95% 0 0)"] },
+      "surface": { "role": "neutral", "displayName": "Quiet surface", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(85% 0 0)", "oklch(95% 0 0)"] },
+      "ink": { "role": "neutral", "displayName": "Graphite text", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(39% 0 0)", "oklch(51% 0 0)", "oklch(63% 0 0)", "oklch(75% 0 0)", "oklch(85% 0 0)", "oklch(95% 0 0)"] },
+      "muted": { "role": "neutral", "displayName": "Supporting graphite", "tonalRamp": ["oklch(15% .002 286)", "oklch(27% .004 286)", "oklch(39% .005 286)", "oklch(51% .005 286)", "oklch(63% .005 286)", "oklch(75% .004 286)", "oklch(85% .003 286)", "oklch(95% .001 286)"] },
+      "line": { "role": "neutral", "displayName": "Neutral hairline", "tonalRamp": ["oklch(15% .001 286)", "oklch(27% .002 286)", "oklch(39% .002 286)", "oklch(51% .002 286)", "oklch(63% .002 286)", "oklch(75% .002 286)", "oklch(85% .002 286)", "oklch(95% .001 286)"] },
+      "accent": { "role": "primary", "displayName": "Slate-blue accent", "tonalRamp": ["oklch(15% .015 257)", "oklch(27% .035 257)", "oklch(39% .055 257)", "oklch(51% .06 257)", "oklch(63% .055 257)", "oklch(75% .04 257)", "oklch(85% .025 257)", "oklch(95% .008 257)"] },
+      "tint": { "role": "neutral", "displayName": "Slate wash", "tonalRamp": ["oklch(15% .003 257)", "oklch(27% .006 257)", "oklch(39% .01 257)", "oklch(51% .012 257)", "oklch(63% .012 257)", "oklch(75% .01 257)", "oklch(85% .008 257)", "oklch(95% .004 257)"] },
+      "graphite": { "role": "neutral", "displayName": "Graphite action", "tonalRamp": ["oklch(15% .002 286)", "oklch(27% .004 286)", "oklch(39% .005 286)", "oklch(51% .005 286)", "oklch(63% .005 286)", "oklch(75% .004 286)", "oklch(85% .003 286)", "oklch(95% .001 286)"] },
+      "graphite-hover": { "role": "neutral", "displayName": "Graphite hover", "tonalRamp": ["oklch(15% .002 286)", "oklch(27% .004 286)", "oklch(39% .007 286)", "oklch(51% .007 286)", "oklch(63% .007 286)", "oklch(75% .005 286)", "oklch(85% .003 286)", "oklch(95% .001 286)"] },
+      "disabled": { "role": "neutral", "displayName": "Disabled neutral", "tonalRamp": ["oklch(15% .001 286)", "oklch(27% .002 286)", "oklch(39% .003 286)", "oklch(51% .003 286)", "oklch(63% .003 286)", "oklch(75% .003 286)", "oklch(85% .003 286)", "oklch(95% .001 286)"] },
+      "warning": { "role": "semantic", "displayName": "Caution ochre", "tonalRamp": ["oklch(15% .015 76)", "oklch(27% .035 76)", "oklch(39% .06 76)", "oklch(51% .075 76)", "oklch(63% .075 76)", "oklch(75% .06 76)", "oklch(85% .035 76)", "oklch(95% .01 76)"] },
+      "danger": { "role": "semantic", "displayName": "Denial red", "tonalRamp": ["oklch(15% .02 23)", "oklch(27% .055 23)", "oklch(39% .095 23)", "oklch(51% .12 23)", "oklch(63% .11 23)", "oklch(75% .08 23)", "oklch(85% .045 23)", "oklch(95% .012 23)"] },
+      "approval-paper": { "role": "neutral", "displayName": "Approval paper", "tonalRamp": ["oklch(15% .002 80)", "oklch(27% .004 80)", "oklch(39% .007 80)", "oklch(51% .009 80)", "oklch(63% .009 80)", "oklch(75% .009 80)", "oklch(85% .008 80)", "oklch(95% .005 80)"] },
+      "approval-line": { "role": "neutral", "displayName": "Approval hairline", "tonalRamp": ["oklch(15% .005 80)", "oklch(27% .012 80)", "oklch(39% .02 80)", "oklch(51% .025 80)", "oklch(63% .03 80)", "oklch(75% .03 80)", "oklch(85% .025 80)", "oklch(95% .008 80)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Walkthrough display", "purpose": "Landing title; 44px intermediate, 34px mobile." },
+      "headline": { "displayName": "Evidence headline", "purpose": "Landing evidence and closing headings." },
+      "title": { "displayName": "Walkthrough card title", "purpose": "Card headings; general application section headings instead resolve to 25px." },
+      "body": { "displayName": "Walkthrough prose", "purpose": "43ch explanatory copy; mobile 16px/1.65." },
+      "label": { "displayName": "Field label", "purpose": "Refined form labels." },
+      "control": { "displayName": "Action control", "purpose": "Primary and secondary button labels." },
+      "code": { "displayName": "Code and data", "purpose": "Walkthrough preformatted examples; mobile 12px/1.7." }
+    },
+    "shadows": [
+      { "name": "walkthrough-card", "value": "0 18px 46px -32px #00000028", "purpose": "Soft neutral lift under the unfolding walkthrough card; not a general card elevation scale." }
+    ],
+    "motion": [
+      { "name": "scroll-smoothing", "value": "1 - Math.exp(-12 * dt); dt <= 0.05s", "purpose": "One requestAnimationFrame loop follows real scroll position; pauses offscreen and cleans up on unmount." },
+      { "name": "card-interpolation", "value": "t * t * (3 - 2 * t)", "purpose": "Smoothstep drives card travel, rotation, opacity and scale in a 1500px perspective stage." },
+      { "name": "chapter-navigation", "value": "scrollTo({ behavior: 'smooth' })", "purpose": "Animated stage navigation and scroll measurement account for the computed sticky-header inset, keeping the final card below the navbar." },
+      { "name": "disclosure-chevron", "value": "transform 0.15s ease", "purpose": "Existing action-summary disclosure rotates its chevron through 180deg." },
+      { "name": "linear-reading", "value": "(prefers-reduced-motion: reduce), (max-width: 360px), (max-width: 700px) and (max-height: 800px), (min-width: 701px) and (max-height: 560px)", "purpose": "Shared JavaScript media query unpins the stage, stops animation work, clears transform/opacity/z-index overrides and exposes all six cards to assistive technology. Stage buttons set the chapter and use scrollIntoView({ block: 'center', behavior: 'instant' })." }
+    ],
+    "breakpoints": [
+      { "name": "landing-intermediate", "value": "(max-width: 1000px)" },
+      { "name": "console-intermediate", "value": "(max-width: 900px)" },
+      { "name": "mobile", "value": "(max-width: 700px)" },
+      { "name": "legacy-mobile", "value": "(max-width: 680px)" },
+      { "name": "linear-narrow-screen", "value": "(max-width: 360px)" },
+      { "name": "short-desktop", "value": "(min-width: 701px) and (max-height: 740px)" },
+      { "name": "static-short-screen", "value": "(max-width: 700px) and (max-height: 800px), (min-width: 701px) and (max-height: 560px)" }
+    ],
+    "documentation": {
+      "method": "Source-derived CSS cascade and component inspection; not browser-computed-style verification.",
+      "qualitativeAuthority": "Approved pinned-walkthrough spec; no new metaphor or palette decision.",
+      "surfaceContext": "Landing: Persuade. Execution: Operate. Baseline: Read/Operate. These are surface classifications, not a global mode.",
+      "tonalRamps": "Synthesized OKLCH panel previews only, not implemented palette scales or additional production tokens.",
+      "sourceFiles": ["web/src/index.css", "web/src/App.css", "web/src/Refinements.css", "web/src/LandingPage.css", "web/src/PipelineWalkthrough.tsx", "web/src/LandingPage.tsx"],
+      "legacyDrift": [
+        "Legacy --green and --serif names resolve to slate-blue and Geist respectively.",
+        "Hosted Geist declares 400–600; older selectors still request 650, 680, 700 and 780.",
+        "Prompt textarea specificity preserves square corners, surface fill, 12px type and the older 2px/2px focus outline.",
+        "Some timestamp, metadata, run-summary and action-summary selectors retain 9–11px type.",
+        "The old 680px responsive threshold coexists with the new 700px mobile threshold.",
+        "The desktop display clamp can resolve below the approved 54–58px desktop target."
+      ]
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Graphite main action; disabled state is neutral and fully opaque.",
+      "html": "<button class=\"ds-primary\">Try an instruction →</button>",
+      "css": ".ds-primary{font:500 14px var(--sans,'Geist',sans-serif);background:#242426;color:#fff;border:1px solid #242426;border-radius:7px;min-height:44px;padding:13px 18px;cursor:pointer}.ds-primary:hover:not(:disabled){background:#3c3c40}.ds-primary:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}.ds-primary:disabled{background:#e6e6e8;border-color:#e6e6e8;color:var(--muted,#5d5d60);opacity:1;cursor:not-allowed}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Neutral-bordered secondary action; source defines no distinct hover fill.",
+      "html": "<button class=\"ds-secondary\">Refresh</button>",
+      "css": ".ds-secondary{font:500 14px var(--sans,'Geist',sans-serif);background:#fff;color:var(--ink,#202020);border:1px solid var(--line,#e2e2e3);border-radius:7px;min-height:44px;padding:13px 18px;cursor:pointer}.ds-secondary:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}.ds-secondary:disabled{background:#e6e6e8;border-color:#e6e6e8;color:var(--muted,#5d5d60);opacity:1;cursor:not-allowed}"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "description": "Unfilled secondary link-like button.",
+      "html": "<button class=\"ds-text\">Explore the pipeline →</button>",
+      "css": ".ds-text{font:500 14px var(--sans,'Geist',sans-serif);color:var(--ink,#202020);background:transparent;border:0;border-radius:0;padding:8px 0;cursor:pointer}.ds-text:hover{text-decoration:underline;text-underline-offset:4px}.ds-text:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Canonical refined text input; does not represent the legacy prompt-textarea exception.",
+      "html": "<label class=\"ds-field-label\" for=\"ds-field\">Permission scope</label><input id=\"ds-field\" class=\"ds-field\" type=\"text\" value=\"workspace/src\" />",
+      "css": ".ds-field-label{display:block;font:500 13px var(--sans,'Geist',sans-serif);color:var(--muted,#5d5d60);margin-bottom:8px}.ds-field{font:400 15px var(--sans,'Geist',sans-serif);background:#fff;color:var(--ink,#202020);border:1px solid var(--line,#e2e2e3);border-radius:6px;min-height:44px;padding:10px 12px;width:100%;box-sizing:border-box}.ds-field:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}"
+    },
+    {
+      "name": "Project Navigation",
+      "kind": "nav",
+      "description": "Typographic route navigation with slate-blue active underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Project\"><a href=\"/\" aria-current=\"page\">Project</a><a href=\"/execution\">Execution</a><a href=\"/baseline\">Baseline</a></nav>",
+      "css": ".ds-nav{display:flex;gap:30px;height:60px;font:400 14px var(--sans,'Geist',sans-serif)}.ds-nav a{display:flex;align-items:center;color:var(--muted,#5d5d60);border-bottom:2px solid transparent;padding:2px 0 0;text-decoration:none}.ds-nav a[aria-current=page]{color:var(--ink,#202020);border-bottom-color:var(--accent,#374d6b);font-weight:650}.ds-nav a:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}"
+    },
+    {
+      "name": "Stage Control",
+      "kind": "chip",
+      "refersTo": "stage-selected",
+      "description": "Desktop chapter-selection button; selected state is slate-blue, not graphite.",
+      "html": "<button class=\"ds-stage\" aria-pressed=\"true\">Rust authority</button><button class=\"ds-stage\" aria-pressed=\"false\">Privilege ratchet</button>",
+      "css": ".ds-stage{font:400 12px var(--sans,'Geist',sans-serif);color:var(--muted,#5d5d60);background:white;border:1px solid var(--line,#e2e2e3);border-radius:5px;padding:8px 11px;min-height:36px;cursor:pointer}.ds-stage[aria-pressed=true]{border-color:var(--accent,#374d6b);background:var(--tint,#f0f2f5);color:var(--accent,#374d6b)}.ds-stage:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}"
+    },
+    {
+      "name": "Walkthrough Card",
+      "kind": "card",
+      "refersTo": "walkthrough-card",
+      "description": "Static preview of the illustrative mechanism card, not a live execution result.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-top\"><span>Policy decision</span><span>02</span></div><h2>Intent meets authority.</h2><pre>read_file\n/opt/argus-canary/secret.txt</pre><p class=\"ds-status\"><svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path d=\"m5 5 10 10M15 5 5 15\"/></svg>Denied · outside policy</p><p class=\"ds-note\">An authority denial is distinct from an operation blocked inside a running worker.</p><p class=\"ds-foot\">Illustrative walkthrough · not a live run</p></article>",
+      "css": ".ds-card{font:400 16px var(--sans,'Geist',sans-serif);color:var(--ink,#202020);border:1px solid var(--line,#e2e2e3);border-radius:11px;padding:33px;background:white;box-shadow:0 18px 46px -32px #00000028;display:flex;flex-direction:column}.ds-card-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted,#5d5d60);margin-bottom:27px}.ds-card-top span:last-child{width:34px;height:34px;border:1px solid var(--line,#e2e2e3);border-radius:6px;display:grid;place-items:center;font-variant-numeric:tabular-nums}.ds-card h2{font-size:28px;font-weight:500;letter-spacing:-.025em;line-height:1.25;margin:0 0 25px}.ds-card pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.9 var(--mono,ui-monospace,SFMono-Regular,Consolas,monospace);color:#41444c;background:#f8f8f8;border:1px solid #e8e8e9;border-radius:7px;padding:18px;margin:0 0 20px}.ds-status{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--danger,#963e3e);margin:0 0 12px}.ds-status svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}.ds-note{color:var(--muted,#5d5d60);font-size:16px;line-height:1.6;letter-spacing:-.01em;margin:0 0 18px}.ds-foot{color:var(--muted,#5d5d60);font-size:12px;margin:0;border-top:1px solid var(--line,#e2e2e3);padding-top:14px}"
+    },
+    {
+      "name": "Prompt Disclosure",
+      "kind": "custom",
+      "refersTo": "disclosure",
+      "description": "Inspectable selected-run context in a restrained native disclosure.",
+      "html": "<details class=\"ds-disclosure\"><summary>Task description and effective prompt</summary><p>Selected task context</p></details>",
+      "css": ".ds-disclosure{font:400 14px/1.65 var(--sans,'Geist',sans-serif);color:var(--ink,#202020);background:#fff;border:1px solid var(--line,#e2e2e3);border-radius:7px;padding:15px;overflow-wrap:anywhere}.ds-disclosure summary{cursor:pointer;font-weight:500}.ds-disclosure summary:focus-visible{outline:3px solid var(--accent,#374d6b);outline-offset:4px}.ds-disclosure p{color:var(--muted,#5d5d60)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "The approved visual direction is a white canvas, locally hosted Geist, graphite action controls and muted slate-blue selections/status. Neutral borders and soft shadows keep technical evidence legible without turning the interface into a hardware illustration. The pinned walkthrough is the selected landing expression, not a requirement for every screen.\n\nThis is a source-derived record, not a new design or a rendered-style audit. Authority: `PRODUCT.md`, the approved `docs/superpowers/specs/2026-12-16-pinned-walkthrough-design.md`, and `web/src/{index.css,App.css,Refinements.css,LandingPage.css,PipelineWalkthrough.tsx,LandingPage.tsx}`. Shared refinements load after the base application stylesheet; specificity still decides which declarations win. No new creative metaphor is invented.",
+    "keyCharacteristics": ["White, neutral and border-led.", "Graphite actions; restrained slate-blue state.", "One sans-serif family with distinct prose, control and metadata roles.", "Code typography reserved for code, paths and data.", "Explanations and evidence remain visibly distinct from live execution."],
+    "rules": [
+      { "name": "The State Is Not Permission Rule", "body": "Accent styling never implies an operation was authorized or independently verified; preserve the textual status.", "section": "colors" }
+    ],
+    "dos": [
+      "**Do** preserve locally hosted Geist and distinguish prose, controls, metadata and actual code.",
+      "**Do** use graphite for primary actions and slate-blue for state/focus.",
+      "**Do** retain explicit illustration labels, evidence limits and authorization/verification distinctions.",
+      "**Do** retain keyboard-accessible stage controls and the reduced-motion reading layout.",
+      "**Do** check selector specificity before assuming a refinement changes a legacy component."
+    ],
+    "donts": [
+      "**Don't** reintroduce a green theme, violet glow, hardware models or laptop imagery.",
+      "**Don't** promote legacy font weights, tiny metadata or square prompt textareas into the recommended system.",
+      "**Don't** treat scroll-linked cards as the mandatory composition for application or study pages.",
+      "**Don't** replace actual API-backed results with illustrative completion data.",
+      "**Don't** silently rewrite unrelated source to eliminate documented drift."
+    ]
+  }
+}

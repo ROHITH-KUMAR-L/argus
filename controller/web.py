@@ -19,7 +19,7 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -1017,9 +1017,20 @@ def decide_approval(run_id: str, request: ApprovalRequest) -> dict[str, Any]:
     return result
 
 
-web_dist = ROOT / "web" / "dist"
-if web_dist.is_dir():
-    app.mount("/", StaticFiles(directory=web_dist, html=True), name="web")
+def mount_frontend(application: FastAPI, directory: Path) -> None:
+    """Serve only known SPA routes; missing APIs and assets remain real 404s."""
+    if not directory.is_dir():
+        return
+
+    def frontend() -> FileResponse:
+        return FileResponse(directory / "index.html")
+
+    for route in ("/", "/execution", "/baseline"):
+        application.add_api_route(route, frontend, include_in_schema=False)
+    application.mount("/", StaticFiles(directory=directory, html=True), name="web")
+
+
+mount_frontend(app, ROOT / "web" / "dist")
 
 
 if __name__ == "__main__":
