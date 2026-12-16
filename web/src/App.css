@@ -3,6 +3,25 @@
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 82px;
+  background: #fff;
+}
+
+.topbar-status[hidden] { display: none; }
+.home-main { max-width: none; padding: 0; }
+.topbar .wordmark { font-size: 21px; font-weight: 600; letter-spacing: -.025em; }
+.topbar .topbar-nav { margin-left: auto; gap: 30px; }
+.topbar .topbar-nav a { font-size: 14px; }
+@media (max-width:700px) {
+  .topbar { height: 70px; min-height: 70px; }
+  .topbar .topbar-nav { gap: 18px; margin-left: auto; }
+  .topbar .topbar-nav a { font-size: 12px; }
+}
+
+.topbar {
   align-items: center;
   border-bottom: 1px solid var(--line);
   display: flex;

@@ -1,14 +1,23 @@
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/geist-latin.woff2') format('woff2');
+}
 :root {
-  --paper: #f1f0eb;
-  --surface: #fbfaf6;
-  --ink: #202722;
-  --muted: #68716b;
-  --line: #c9cdc6;
-  --green: #315343;
+  --paper: #fff;
+  --surface: #fafafa;
+  --ink: #202020;
+  --muted: #5d5d60;
+  --line: #e2e2e3;
+  --accent: #374d6b;
+  --tint: #f0f2f5;
+  --green: var(--accent);
   --warning: #78592b;
-  --danger: #8a4336;
-  --serif: ui-serif, Georgia, Cambria, "Times New Roman", serif;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --danger: #963e3e;
+  --serif: 'Geist', sans-serif;
+  --sans: 'Geist', sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 
   color: var(--ink);
@@ -40,6 +49,6 @@ select {
 }
 
 ::selection {
-  background: #d7ded6;
+  background: #e1e6ed;
   color: var(--ink);
 }

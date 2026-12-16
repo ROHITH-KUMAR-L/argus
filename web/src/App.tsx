@@ -1,12 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ActionSummaries from './ActionSummaries'
 import BaselinePage from './BaselinePage'
+import LandingPage from './LandingPage'
 import './App.css'
 
 type Planner = 'mock' | 'llm'
 type DemoId = string
 type RunMode = 'bundled' | 'custom' | 'injection'
-type AppPage = 'demo' | 'baseline'
+type AppPage = 'home' | 'execution' | 'baseline'
+
+function pageFromPath(): AppPage {
+  return window.location.pathname === '/baseline' ? 'baseline'
+    : window.location.pathname === '/execution' ? 'execution' : 'home'
+}
 
 const MAX_PROMPT_BYTES = 1500
 
@@ -242,7 +248,7 @@ function statusLabel(status: string) {
 
 function App() {
   const [page, setPage] = useState<AppPage>(
-    () => window.location.pathname === '/baseline' ? 'baseline' : 'demo',
+    pageFromPath,
   )
   const [status, setStatus] = useState<AppStatus | null>(null)
   const [demos, setDemos] = useState<Demo[]>([])
@@ -316,7 +322,8 @@ function App() {
 
   useEffect(() => {
     const handlePopState = () => {
-      setPage(window.location.pathname === '/baseline' ? 'baseline' : 'demo')
+      setPage(pageFromPath())
+      window.scrollTo(0, 0)
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
@@ -351,9 +358,10 @@ function App() {
   }
 
   function navigateTo(nextPage: AppPage) {
-    const path = nextPage === 'baseline' ? '/baseline' : '/'
+    const path = nextPage === 'home' ? '/' : `/${nextPage}`
     if (window.location.pathname !== path) window.history.pushState({}, '', path)
     setPage(nextPage)
+    window.scrollTo(0, 0)
   }
 
   async function startAuthority() {
@@ -480,20 +488,20 @@ function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="wordmark" href="/" aria-label="Argus home">ARGUS</a>
-        <div className="topbar-title">Execution console</div>
+        <a className="wordmark" href="/" aria-label="Argus home" onClick={(event) => { event.preventDefault(); navigateTo('home') }}>ARGUS</a>
         <nav className="topbar-nav" aria-label="Main navigation">
           <a
             href="/"
-            aria-current={page === 'demo' ? 'page' : undefined}
-            className={page === 'demo' ? 'active' : ''}
+            aria-current={page === 'home' ? 'page' : undefined}
+            className={page === 'home' ? 'active' : ''}
             onClick={(event) => {
               event.preventDefault()
-              navigateTo('demo')
+              navigateTo('home')
             }}
           >
-            Argus demo
+            Project
           </a>
+          <a href="/execution" aria-current={page === 'execution' ? 'page' : undefined} className={page === 'execution' ? 'active' : ''} onClick={(event) => { event.preventDefault(); navigateTo('execution') }}>Execution</a>
           <a
             href="/baseline"
             aria-current={page === 'baseline' ? 'page' : undefined}
@@ -506,7 +514,7 @@ function App() {
             Baseline study
           </a>
         </nav>
-        <div className="topbar-status" aria-live="polite">
+        <div className="topbar-status" aria-live="polite" hidden={page === 'home'}>
           <span className={`status-dot ${status?.authority.online ? 'is-ready' : ''}`} />
           <span>
             {status?.authority.online
@@ -516,17 +524,17 @@ function App() {
         </div>
       </header>
 
-      <main>
-        {page === 'demo' && (
+      <main className={page === 'home' ? 'home-main' : undefined}>
+        {page === 'home' && <LandingPage onExecute={() => navigateTo('execution')} onBaseline={() => navigateTo('baseline')} />}
+        {page === 'execution' && (
           <>
         <section className="intro">
           <div>
-            <p className="eyebrow">LOCAL DEMO ENVIRONMENT</p>
-            <h1>Run a task.<br />See every decision.</h1>
+            <h1>Execution</h1>
           </div>
           <p className="intro-copy">
-            Choose a bundled workload and planner. Argus records each proposal,
-            policy decision, confined action, and verification result.
+            Bring a suspicious instruction or choose a prepared task.
+            Inspect each proposal, decision, confined action and result.
           </p>
         </section>
 
